@@ -1,12 +1,12 @@
 # Tools
 
-Developer tooling: Go CLI utilities, portable container stacks, and Bash scripts.
+Developer tooling: Go CLI utilities, a Podman-first container stack, and Bash scripts.
 
 ## Structure
 
 ```
 tools/
-├── containers/ # Compose stacks (Postgres, Redis, ES, Kibana)
+├── containers/ # Podman stack definitions + optional Compose files
 ├── go/         # Go multi-binary CLI module
 └── scripts/    # Bash utilities for stack ops and file tasks
 ```
@@ -40,24 +40,25 @@ See [tools/go/README.md](go/README.md) for details.
 
 ## Containers (`tools/containers/`)
 
-Portable Compose stacks for local development:
+Local development stack for Podman, with optional Compose files as a Docker/Windows fallback:
 
 - PostgreSQL 18 — `127.0.0.1:5432`
 - Redis 8 — `127.0.0.1:6379`
 - Elasticsearch — `127.0.0.1:9200`
 - Kibana — `127.0.0.1:5601`
 
-The Compose files use the standard Compose specification and work with Podman or Docker. The helper scripts use a Compose v2 front-end and deliberately do not use `podman-compose`.
+The default path uses plain `podman run`; it does not require `podman-compose`, `docker-compose`, or the Podman API socket. The standard Compose v2 files are kept for Docker, Windows, or anyone who explicitly prefers a Compose front-end.
 
 ```bash
-make up        # Start stack, wait for health, configure Kibana
-make status    # Show container status
+make up        # Start the Podman stack, wait for health, configure Kibana
+make status    # Show container state, health, and ports
 make logs      # Follow logs
 make psql      # Interactive psql
+make stop      # Remove containers and network, keep volumes
 make down      # Stop and DELETE all volumes
 ```
 
-See [tools/containers/](containers/) for the Compose files and runtime notes.
+The optional Compose files can be validated with `make compose-config` when a Compose v2 front-end is installed. See [tools/containers/](containers/) for runtime notes and the fallback commands.
 
 ## Scripts (`tools/scripts/`)
 
@@ -65,14 +66,15 @@ Bash utilities for the container stack and file operations. All scripts run unde
 
 | Script | Purpose |
 |--------|---------|
-| `start.sh` | Seed .env, start stack, wait for health, configure Kibana |
+| `start.sh` | Seed .env, start the Podman stack, wait for health, configure Kibana |
+| `stop.sh` | Remove containers and network; keeps volumes |
 | `teardown.sh` | Stop stack — **deletes all volumes** |
-| `status.sh` | `compose ps` for the project |
+| `status.sh` | Show Podman container state, health, and ports |
 | `logs.sh` | Follow logs (optionally filter by service) |
 | `psql.sh` | Interactive `psql` in Postgres container |
 | `backup.sh` | `pg_dump -Fc` into git-ignored `backups/` |
 | `restore.sh` | Restore a dump; drops existing objects |
-| `config.sh` | Validate the Compose files against `.env-sample` |
+| `config.sh` | Validate the optional Compose files against `.env-sample` |
 | `clean-dotnet.sh` | Delete `bin/` and `obj/` beside `*.*proj` files |
 | `renamer.sh` | Tidy filenames: strip prefixes, underscores to spaces |
 

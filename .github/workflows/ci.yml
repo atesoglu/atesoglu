@@ -34,7 +34,7 @@ jobs:
           done
           exit "$fail"
 
-      - name: Compose config
+      - name: Optional Compose config
         run: tools/scripts/config.sh
 
       - name: Line endings

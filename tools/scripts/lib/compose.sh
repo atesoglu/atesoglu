@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Resolves a Compose v2 front-end into the COMPOSE array, and the shared file and
-# project flags into COMPOSE_ARGS. Sourced by the scripts under tools/scripts/.
+# Optional Compose v2 fallback. Resolves a front-end into the COMPOSE array and
+# the shared file and project flags into COMPOSE_ARGS.
 #
-# podman-compose is deliberately unsupported. Podman users can point the
-# standalone docker-compose binary at the rootless Podman API socket; Docker
-# users can use the Docker Compose v2 plugin. No Docker Engine is required for
-# the Podman path.
+# The default stack path is plain podman run (see tools/scripts/lib/stack.sh).
+# podman-compose, docker-compose, and docker compose remain optional side notes
+# for people who explicitly want to use the Compose files. The default path
+# does not need Compose, a Compose package, or the Podman API socket.
 
 # shellcheck disable=SC2034  # consumed by the scripts that source this file
 COMPOSE_ARGS=(
@@ -26,20 +26,6 @@ use_podman_socket_if_available() {
     local sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
     if [ -z "${DOCKER_HOST:-}" ] && [ -S "$sock" ]; then
         export DOCKER_HOST="unix://${sock}"
-    fi
-}
-
-# Fails early with an actionable message when the stack needs a daemon but the
-# rootless Podman API socket is not running.
-require_runtime() {
-    local sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
-    if [ -n "${DOCKER_HOST:-}" ] || [ -S "$sock" ]; then
-        return
-    fi
-    if command -v podman >/dev/null 2>&1 && ! command -v docker >/dev/null 2>&1; then
-        die "Podman API socket not found at ${sock}.
-   Start it with:    systemctl --user start podman.socket
-   Persist it with:  systemctl --user enable podman.socket"
     fi
 }
 
@@ -67,44 +53,19 @@ resolve_compose() {
     fi
 
     die "No Compose v2 front-end found.
+   The default 'make up' path does not need Compose. This check is for the
+   optional Compose fallback.
+   Docker: install Docker Compose v2 and use 'docker compose'.
    Podman: install the standalone docker-compose binary (one static file; no
    Docker Engine needed):
        https://github.com/docker/compose/releases
-   Then start the rootless Podman socket:
+   Then start the rootless Podman socket if you use that fallback:
        systemctl --user start podman.socket
        systemctl --user enable podman.socket
-   Docker: install Docker Compose v2 and use 'docker compose'.
-   podman-compose is intentionally not supported."
+   podman-compose can start the files for basic use, but it may not honour the
+   health-gated startup that the pure-Podman path provides."
 }
 
 compose() {
     "${COMPOSE[@]}" "${COMPOSE_ARGS[@]}" --env-file "${COMPOSE_ENV_FILE:-.env}" "$@"
-}
-
-# Chooses the container CLI used by the non-Compose helpers. Set
-# CONTAINER_RUNTIME=docker on a machine that runs the stack with Docker.
-resolve_container_runtime() {
-    if [ -n "${CONTAINER_RUNTIME:-}" ]; then
-        case "$CONTAINER_RUNTIME" in
-            podman|docker) CONTAINER=("$CONTAINER_RUNTIME") ;;
-            *) die "CONTAINER_RUNTIME must be 'podman' or 'docker'." ;;
-        esac
-        return
-    fi
-
-    if command -v podman >/dev/null 2>&1; then
-        CONTAINER=(podman)
-        return
-    fi
-
-    if command -v docker >/dev/null 2>&1; then
-        CONTAINER=(docker)
-        return
-    fi
-
-    die "Neither podman nor docker is installed or on PATH."
-}
-
-container_exec() {
-    "${CONTAINER[@]}" exec "$@"
 }

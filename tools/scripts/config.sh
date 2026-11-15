@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Validate the Compose files against .env-sample without starting containers.
+# Validate the optional Compose files against .env-sample without starting
+# containers. The default stack path is plain podman run and does not need this.
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")/../.."

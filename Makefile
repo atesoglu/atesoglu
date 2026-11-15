@@ -26,15 +26,19 @@ tools-lint: ## Run Go linters (fmt, vet)
 
 # Container stack (database + observability)
 .PHONY: up
-up: ## Start the container stack and wait for health
+up: ## Start the Podman stack and wait for health
 	tools/scripts/start.sh
+
+.PHONY: stop
+stop: ## Remove containers and network but keep all volumes
+	tools/scripts/stop.sh
 
 .PHONY: down
 down: ## Stop the stack and DELETE all volumes
 	tools/scripts/teardown.sh
 
 .PHONY: status
-status: ## Show container status
+status: ## Show Podman container state, health, and ports
 	tools/scripts/status.sh
 
 .PHONY: logs
@@ -64,7 +68,7 @@ rename-files: ## Tidy filenames (strip prefixes, underscores to spaces)
 
 # Linting
 .PHONY: lint
-lint: shell-lint compose-config tools-lint ## Run everything CI runs
+lint: shell-lint tools-lint ## Run local lint checks (ShellCheck + Go)
 
 .PHONY: shell-lint
 shell-lint: ## Syntax-check and ShellCheck every script
@@ -72,7 +76,7 @@ shell-lint: ## Syntax-check and ShellCheck every script
 	git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
 
 .PHONY: compose-config
-compose-config: ## Validate the Compose files against .env-sample
+compose-config: ## Validate optional Compose files (needs Compose v2)
 	tools/scripts/config.sh
 
 # Clean

@@ -17,13 +17,13 @@ src="$(readlink -f "$1")"
 cd "$(dirname "$(readlink -f "$0")")/../.."
 # shellcheck source=tools/scripts/lib/env.sh
 source tools/scripts/lib/env.sh
-# shellcheck source=tools/scripts/lib/compose.sh
-source tools/scripts/lib/compose.sh
+# shellcheck source=tools/scripts/lib/stack.sh
+source tools/scripts/lib/stack.sh
 load_env
 resolve_container_runtime
 
 echo "⚠️  Restoring into '${POSTGRES_DB:?}'. Existing objects will be dropped."
-container_exec -i postgres-db \
+container_exec -i "$POSTGRES_CONTAINER" \
     pg_restore -U "${POSTGRES_USER:?}" -d "${POSTGRES_DB:?}" --clean --if-exists <"$src"
 
 echo "✅ Restored from $1"
