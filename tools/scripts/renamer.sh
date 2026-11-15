@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Tidies the filenames directly inside a directory. Not recursive; directories and dotfiles are
 # left alone, and an existing file is never overwritten.
-# Usage: scripts/renamer.sh [-n|--dry-run] [dir]
+# Usage: tools/scripts/renamer.sh [-n|--dry-run] [dir]
 set -euo pipefail
 
 usage() {
-    echo "usage: scripts/renamer.sh [-n|--dry-run] [dir]"
+    echo "usage: tools/scripts/renamer.sh [-n|--dry-run] [dir]"
 }
 
 dry_run=0

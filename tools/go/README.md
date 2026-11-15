@@ -6,8 +6,7 @@ A multi-binary Go module: one module, one binary per directory under `cmd/`.
 tools/go/
 ├── go.mod      # module github.com/atesoglu/atesoglu/tools/go
 ├── Makefile    # build/install every binary under cmd/
-├── cmd/        # one directory per binary
-└── internal/   # shared code, importable only from within this module
+└── cmd/        # one directory per binary
 ```
 
 ## Adding a Tool
@@ -51,7 +50,7 @@ GOOS=linux GOARCH=amd64 go build -o bin/mytool-linux-amd64 ./cmd/mytool
 
 ## Conventions
 
-- Keep `main.go` thin: parse flags, then call into `internal/`.
+- Keep `main.go` thin: parse flags, then call into reusable packages.
 - Return errors up to a `run()` function and let `main` do the single `os.Exit`.
 - Exit non-zero on failure and write diagnostics to stderr, so the tools compose with the Bash scripts in [tools/scripts/](../scripts).
 - `bin/` and `dist/` are git-ignored.

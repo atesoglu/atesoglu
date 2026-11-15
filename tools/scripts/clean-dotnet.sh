@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Deletes .NET build output below a directory: the bin/ and obj/ directories that sit next to a
 # project file. Anything else called bin/ or obj/ -- ~/bin, node_modules/.bin -- is left alone.
-# Usage: scripts/clean-dotnet.sh [-n|--dry-run] [-y|--yes] [dir]
+# Usage: tools/scripts/clean-dotnet.sh [-n|--dry-run] [-y|--yes] [dir]
 set -euo pipefail
 
 usage() {
-    echo "usage: scripts/clean-dotnet.sh [-n|--dry-run] [-y|--yes] [dir]"
+    echo "usage: tools/scripts/clean-dotnet.sh [-n|--dry-run] [-y|--yes] [dir]"
 }
 
 die() {

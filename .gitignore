@@ -15,9 +15,9 @@ compose.override.yaml
 compose.override.yml
 
 # Go ---------------------------------------------------------------------------
-# Compiled binaries produced by `go build` under cli/.
-cli/**/bin/
-cli/**/dist/
+# Compiled binaries produced by `go build` under tools/go/.
+tools/go/bin/
+tools/go/dist/
 *.exe
 *.exe~
 *.dll

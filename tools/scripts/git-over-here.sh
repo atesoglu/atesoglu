@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# gitoverhere.sh
+# git-over-here.sh
 # Pull all Git repositories in the current directory.
 #
 # Only fast-forward pulls are allowed.

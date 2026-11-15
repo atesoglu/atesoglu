@@ -62,7 +62,7 @@ The optional Compose files can be validated with `make compose-config` when a Co
 
 ## Scripts (`tools/scripts/`)
 
-Bash utilities for the container stack and file operations. All scripts run under `set -euo pipefail` and resolve the repo root themselves.
+Bash utilities for the container stack and file operations. Stack scripts use `set -euo pipefail` and resolve the repo root themselves; standalone utilities document their own path assumptions.
 
 | Script | Purpose |
 |--------|---------|
@@ -75,7 +75,14 @@ Bash utilities for the container stack and file operations. All scripts run unde
 | `backup.sh` | `pg_dump -Fc` into git-ignored `backups/` |
 | `restore.sh` | Restore a dump; drops existing objects |
 | `config.sh` | Validate the optional Compose files against `.env-sample` |
+| `git-over-here.sh` | Fast-forward pull every Git repository in the current directory |
+| `list-all-repos.sh` | Print Azure DevOps clone commands; see [usage](scripts/list-all-repos.md) |
 | `clean-dotnet.sh` | Delete `bin/` and `obj/` beside `*.*proj` files |
 | `renamer.sh` | Tidy filenames: strip prefixes, underscores to spaces |
 
 See [tools/scripts/](scripts/) for the scripts.
+
+## Related Areas
+
+- [Knowledge Base](../knowledge-base/) — engineering, career, leadership, and interview notes
+- [Prompts](../prompts/) — reusable prompts for review, writing, and investigation

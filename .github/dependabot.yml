@@ -16,6 +16,6 @@ updates:
       interval: weekly
 
   - package-ecosystem: gomod
-    directory: /cli
+    directory: /tools/go
     schedule:
       interval: weekly
