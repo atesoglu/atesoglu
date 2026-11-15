@@ -4,11 +4,11 @@
 .env.*
 !.env-sample
 
-# Postgres dumps written by scripts/backup.sh
+# Postgres dumps written by tools/scripts/backup.sh
 backups/
 
-# Docker / Compose -------------------------------------------------------------
-docker/**/data/
+# Containers / Compose ---------------------------------------------------------
+tools/containers/**/data/
 docker-compose.override.yaml
 docker-compose.override.yml
 compose.override.yaml

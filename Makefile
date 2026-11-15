@@ -24,9 +24,9 @@ tools-lint: ## Run Go linters (fmt, vet)
 	$(MAKE) -C tools/go fmt-check
 	$(MAKE) -C tools/go vet
 
-# Docker stack (database + observability)
+# Container stack (database + observability)
 .PHONY: up
-up: ## Start the Docker stack and wait for health
+up: ## Start the container stack and wait for health
 	tools/scripts/start.sh
 
 .PHONY: down
@@ -69,13 +69,11 @@ lint: shell-lint compose-config tools-lint ## Run everything CI runs
 .PHONY: shell-lint
 shell-lint: ## Syntax-check and ShellCheck every script
 	git ls-files '*.sh' | xargs -r -n1 bash -n
-	git ls-files '*.sh' | xargs -r shellcheck -x --source-path=tools
+	git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
 
 .PHONY: compose-config
 compose-config: ## Validate the Compose files against .env-sample
-	podman compose --env-file .env-sample \
-		-f tools/docker/compose.observability.yaml -f tools/docker/compose.database.yaml \
-		--project-directory . -p dev-resources config --quiet
+	tools/scripts/config.sh
 
 # Clean
 .PHONY: clean

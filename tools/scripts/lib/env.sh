@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Loads .env into the environment. Sourced by the scripts under scripts/.
+# Loads .env into the environment. Sourced by the scripts under tools/scripts/.
 
 load_env() {
     [ -f .env ] || {
-        printf '❌ %s\n' ".env not found. Run scripts/start.sh first." >&2
+        printf '❌ %s\n' ".env not found. Run 'make up' first." >&2
         exit 1
     }
     set -a

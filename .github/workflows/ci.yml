@@ -19,7 +19,7 @@ jobs:
         run: git ls-files '*.sh' | xargs -r -n1 bash -n
 
       - name: ShellCheck
-        run: git ls-files '*.sh' | xargs -r shellcheck -x --source-path=tools
+        run: git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
 
       - name: Executable bits
         run: |
@@ -35,10 +35,7 @@ jobs:
           exit "$fail"
 
       - name: Compose config
-        run: |
-          podman compose --env-file .env-sample \
-            -f tools/docker/compose.observability.yaml -f tools/docker/compose.database.yaml \
-            --project-directory . -p dev-resources config --quiet
+        run: tools/scripts/config.sh
 
       - name: Line endings
         run: |

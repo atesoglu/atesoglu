@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Usage: scripts/restore.sh <dump-file>
+# Usage: tools/scripts/restore.sh <dump-file>
 set -euo pipefail
 
 [ $# -eq 1 ] || {
-    echo "usage: scripts/restore.sh <dump-file>" >&2
+    echo "usage: tools/scripts/restore.sh <dump-file>" >&2
     exit 1
 }
 
@@ -14,13 +14,16 @@ src="$(readlink -f "$1")"
     exit 1
 }
 
-cd "$(dirname "$(readlink -f "$0")")/.."
-# shellcheck source=scripts/lib/env.sh
-source scripts/lib/env.sh
+cd "$(dirname "$(readlink -f "$0")")/../.."
+# shellcheck source=tools/scripts/lib/env.sh
+source tools/scripts/lib/env.sh
+# shellcheck source=tools/scripts/lib/compose.sh
+source tools/scripts/lib/compose.sh
 load_env
+resolve_container_runtime
 
 echo "⚠️  Restoring into '${POSTGRES_DB:?}'. Existing objects will be dropped."
-podman exec -i postgres-db \
+container_exec -i postgres-db \
     pg_restore -U "${POSTGRES_USER:?}" -d "${POSTGRES_DB:?}" --clean --if-exists <"$src"
 
 echo "✅ Restored from $1"

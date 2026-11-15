@@ -68,7 +68,7 @@ Reusable templates and guidance for architecture decisions, process improvement,
 
 ## Related Areas
 
-- [Developer Tools](../tools/) - Go utilities, Docker stacks, and Bash scripts.
+- [Developer Tools](../tools/) - Go utilities, container stacks, and Bash scripts.
 - [AI Prompts](../prompts/) - Reusable prompts for engineering review, writing, and investigation.
 
 ## Source

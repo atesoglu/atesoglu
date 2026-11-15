@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$(readlink -f "$0")")/.."
-# shellcheck source=scripts/lib/compose.sh
-source scripts/lib/compose.sh
+cd "$(dirname "$(readlink -f "$0")")/../.."
+# shellcheck source=tools/scripts/lib/compose.sh
+source tools/scripts/lib/compose.sh
 
 resolve_compose
+require_runtime
 echo "🔧 Compose front-end: ${COMPOSE[*]}"
 
 if [ ! -f .env ]; then
@@ -17,9 +18,9 @@ fi
 
 echo "🚀 Starting infrastructure containers..."
 # --wait blocks until every healthcheck passes, so no sleep guessing is needed.
-"${COMPOSE[@]}" "${COMPOSE_ARGS[@]}" up -d --wait
+compose up -d --wait
 
 echo "⚙️  Configuring the Kibana data view..."
-./docker/observability/kibana-setup.sh
+tools/containers/observability/kibana-setup.sh
 
 echo "✅ All services are up."
