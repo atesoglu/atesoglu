@@ -8,42 +8,17 @@ This page is the map to the curated knowledge base. Use it to navigate directly 
 
 ### Engineering Practices
 
-Design, architecture, implementation, testing, and quality.
+Architecture, implementation, testing, observability, and engineering judgment.
 
-#### Architecture and Design
-
-- [Boundaries, Events, and Domain Modeling](engineering-practices/boundaries-events-and-domain-modeling.md) - Domain boundaries, event design, and transaction scripts versus domain models.
+- [Architecture and Boundaries](engineering-practices/architecture-and-boundaries.md) - Loosely coupled monoliths, service boundaries, events, transaction scripts, and rewrite decisions.
 - [Clean Architecture and DDD](engineering-practices/clean-architecture-and-ddd.md) - Layer responsibilities, validation, factories, and Result types.
-- [Loosely Coupled Monolith](engineering-practices/loosely-coupled-monolith.md) - Cohesion, coupling, and a .NET project structure.
-- [Minimal APIs vs Controllers](engineering-practices/minimal-apis-vs-controllers.md) - Trade-offs in .NET API design.
-- [Plugin Architecture in Go](engineering-practices/plugin-architecture-go.md) - Designing extensible Go systems.
-- [Resilience and Stability Patterns](engineering-practices/resiliency-and-stability-patterns.md) - Patterns for building resilient services.
-- [Why Rewrite?](engineering-practices/why-rewrite.md) - Rewrite trade-offs and incremental modernization.
-
-#### Implementation and Foundations
-
-- [Async, Task and ValueTask](engineering-practices/async-task-and-valuetask.md) - Choosing Task and ValueTask for synchronous implementations.
-- [From C# Instincts to Go](engineering-practices/csharp-to-go.md) - Translating C# habits into idiomatic Go.
-- [Data Structures and Algorithms](engineering-practices/data-structures-algorithms-fundamentals.md) - Core algorithmic foundations.
-- [Design Patterns Cheat Sheet](engineering-practices/design-patterns-cheat-sheet.md) - Quick reference for common patterns.
+- [.NET Service Practices](engineering-practices/dotnet-service-practices.md) - Minimal APIs, async guidance, error handling, and resilience patterns.
+- [Testing and Quality](engineering-practices/testing-and-quality.md) - Test strategy, metrics, QA collaboration, and staging environments.
+- [Observability and Diagnostics](engineering-practices/observability-and-diagnostics.md) - Logging, runtime metrics, GC, JIT, threading, and synchronization.
+- [Engineering Judgment](engineering-practices/engineering-judgment.md) - Principles, people-first engineering, quality perspectives, abstraction, Agile, and maintainability.
+- [Engineering Foundations](engineering-practices/engineering-foundations.md) - Data structures, algorithms, design patterns, and SOLID principles.
+- [Go Engineering Notes](engineering-practices/go-engineering-notes.md) - C#-to-Go instincts and plugin architecture.
 - [Hashing Phone Numbers](engineering-practices/hashing-phone-numbers.md) - HMAC design, normalization, and key rotation.
-- [SOLID Principles](engineering-practices/solid-principles.md) - The five SOLID design principles.
-
-#### Quality, Testing, and Operations
-
-- [Agile Principles](engineering-practices/agile-principles.md) - The principles behind Agile development.
-- [Logging and Diagnostics](engineering-practices/logging.md) - Diagnostic and audit logging, structured fields, privacy, retention, and sampling.
-- [.NET Runtime Metrics](engineering-practices/dotnet-runtime-metrics.md) - Runtime, GC, JIT, threading, and synchronization metrics.
-- [QA and Software Architect Collaboration](engineering-practices/qa-software-architect-collaboration.md) - Collaboration between quality and architecture roles.
-- [Staging Environment Management](engineering-practices/staging-environment-management.md) - Managing staging environments and production parity.
-- [Testing Metrics and Reporting](engineering-practices/testing-metrics-and-reporting.md) - Measures for test effectiveness and delivery impact.
-- [Testing Strategy](engineering-practices/testing-strategy.md) - Test types, automation, CI/CD, and cloud execution.
-
-#### Maintainability and Engineering Judgment
-
-- [Engineering Judgment](engineering-practices/engineering-judgment.md) - Principles, people-first engineering, quality perspectives, and abstractions.
-- [Maintainability Notes](engineering-practices/maintainability-notes.md) - Clean Code critique, code isolation, and common design mistakes.
-- [Modern Error Handling and the Result Pattern](engineering-practices/modern-error-handling-and-results.md) - Explicit results, exceptions, and trade-offs.
 
 ### Interview Preparation
 

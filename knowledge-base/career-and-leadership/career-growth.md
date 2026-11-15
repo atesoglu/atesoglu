@@ -139,8 +139,8 @@ The Senior Software Engineer ensures that features are built reliably, technical
 - **Agile Participation**: Actively contributes to grooming and retros to improve team efficiency.
 
 #### 3. Essential Resources for the Role
-- [Modern Error Handling & Results](../engineering-practices/modern-error-handling-and-results.md)
-- [Testing Strategy](../engineering-practices/testing-strategy.md)
+- [Error Handling and Results](../engineering-practices/dotnet-service-practices.md#error-handling-and-the-result-pattern)
+- [Testing and Quality](../engineering-practices/testing-and-quality.md)
 - [Clean Architecture and DDD](../engineering-practices/clean-architecture-and-ddd.md)
 - [Senior Engineer Onboarding](#senior-software-engineer-first-30-days)
 - [Senior Engineer Long-Term Strategy](#senior-software-engineer-long-term-success)
@@ -222,9 +222,9 @@ The Tech Lead (TL) ensures that the team ships high-quality, scalable code that 
 - **DORA Stewardship**: Accountable for the team's technical efficiency and reliability metrics.
 
 #### 3. Essential Resources for the Role
-- [Modern Error Handling & Results](../engineering-practices/modern-error-handling-and-results.md)
+- [Error Handling and Results](../engineering-practices/dotnet-service-practices.md#error-handling-and-the-result-pattern)
 - [Clean Architecture and DDD](../engineering-practices/clean-architecture-and-ddd.md)
-- [Resilience & Stability Patterns](../engineering-practices/resiliency-and-stability-patterns.md)
+- [Resilience and Stability Patterns](../engineering-practices/dotnet-service-practices.md#resilience-and-stability-patterns)
 - [Estimation Guidance](../templates-and-guides/proposal-and-estimation-guide.md#8-estimation-guidance)
 - [Tech Lead Onboarding](#tech-lead--team-lead-first-30-days)
 - [Tech Lead Long-Term Strategy](#tech-lead--team-lead-long-term-success)
@@ -306,8 +306,8 @@ The Principal Engineer (PE) ensures that technical decisions across all teams ar
 - **Stakeholder Translation**: Communicates complex technical trade-offs to non-technical executives.
 
 #### 3. Essential Resources for the Role
-- [Modern Error Handling & Results](../engineering-practices/modern-error-handling-and-results.md)
-- [Resilience & Stability Patterns](../engineering-practices/resiliency-and-stability-patterns.md)
+- [Error Handling and Results](../engineering-practices/dotnet-service-practices.md#error-handling-and-the-result-pattern)
+- [Resilience and Stability Patterns](../engineering-practices/dotnet-service-practices.md#resilience-and-stability-patterns)
 - [Architect Competency Matrix](#architect-competency-matrix)
 - [Product-Minded Engineering](#product-minded-engineering)
 - [30-Day Onboarding Guide](#principal-software-engineer-first-30-days)
