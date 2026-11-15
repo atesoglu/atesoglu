@@ -1,4 +1,4 @@
-# Templates and Operations
+# Templates and Guides
 
 Reusable templates and guidance for architecture decisions, process improvement, proposals, and estimation.
 

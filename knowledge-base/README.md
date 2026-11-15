@@ -13,11 +13,11 @@ This page is the map to the curated knowledge base.
 
 ### Career and Leadership
 
-- [Team Management and Coaching](team-management-coaching/README.md) - Career growth, leadership, mentoring, and personal effectiveness.
+- [Career and Leadership](career-and-leadership/README.md) - Career growth, leadership, coaching, and personal effectiveness.
 
-### Templates and Operations
+### Templates and Guides
 
-- [Templates](templates/README.md) - ADR, process-improvement, proposal, and estimation resources.
+- [Templates and Guides](templates-and-guides/README.md) - ADR, process-improvement, proposal, and estimation resources.
 
 ## Related Areas
 

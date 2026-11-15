@@ -131,5 +131,5 @@ Walk through your background, highlight key accomplishments and career moves, an
 
 ## Related
 
-- [People Management Playbook](../team-management-coaching/people-management-playbook.md) — leadership readiness, new-manager mistakes, underperformance, and hiring.
+- [People Management Playbook](../career-and-leadership/people-management-playbook.md) — leadership readiness, new-manager mistakes, underperformance, and hiring.
 - [Observability Interview Cheat Sheet](observability-cheat-sheet.md)

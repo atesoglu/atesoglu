@@ -1,4 +1,4 @@
-# Team Management and Coaching
+# Career and Leadership
 
 Notes on career growth, leadership, mentoring, management, and personal effectiveness.
 

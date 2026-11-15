@@ -19,7 +19,7 @@ This template is intended to guide you through the process of improving a specif
 12. Roles
 13. The Detailed Plan for Delivery
 
-... (full template retained)
+## Improvement Phases
 
 ### Define
 - Activities: Collect and analyze data, interview stakeholders, define the problem scope and develop an initiative charter.

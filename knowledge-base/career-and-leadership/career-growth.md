@@ -21,11 +21,14 @@ Each role has a single profile covering what the role is accountable for, the fi
 ### Development Planning and Promotion
 
 - [Career Planning and Promotion](#career-planning-and-promotion) - Personal development plan, OKR examples, and promotion-panel guidance.
+- [Optiver Readiness Study Plan](#optiver-readiness-study-plan) - A 24-week plan for moving into C++ trading systems.
 
 ### Role and Career Direction
 
 - [Architect Competency Matrix](#architect-competency-matrix)
 - [Product-Minded Engineering](#product-minded-engineering)
+- [Why I Chose Backend Over Frontend](#why-i-chose-backend-over-frontend)
+- [Contributions & Why Backend](#contributions--why-backend)
 
 ---
 
@@ -222,7 +225,7 @@ The Tech Lead (TL) ensures that the team ships high-quality, scalable code that 
 - [Modern Error Handling & Results](../engineering-practices/modern-error-handling-and-results.md)
 - [Clean Architecture and DDD](../engineering-practices/clean-architecture-and-ddd.md)
 - [Resilience & Stability Patterns](../engineering-practices/resiliency-and-stability-patterns.md)
-- [Estimation Guidance](../templates/proposal-and-estimation-guide.md#8-estimation-guidance)
+- [Estimation Guidance](../templates-and-guides/proposal-and-estimation-guide.md#8-estimation-guidance)
 - [Tech Lead Onboarding](#tech-lead--team-lead-first-30-days)
 - [Tech Lead Long-Term Strategy](#tech-lead--team-lead-long-term-success)
 
@@ -466,7 +469,7 @@ The Engineering Manager (EM) or Lead Engineer ensures that their team builds the
 - **Operational Rigor**: Accountable for the team's on-call health, testing coverage and incident response.
 
 #### 3. Essential Resources for the Role
-- [Proposal and Estimation Guide](../templates/proposal-and-estimation-guide.md)
+- [Proposal and Estimation Guide](../templates-and-guides/proposal-and-estimation-guide.md)
 - [Interviewing Guide](../interview-prep/interviewing-guide.md)
 - [Handling Underperformance](people-management-playbook.md#3-handling-underperformance)
 - [Guiding Colleagues](people-management-playbook.md#4-guiding-colleagues-on-outdated-methods)
@@ -632,8 +635,8 @@ The Director of Engineering ensures their department is healthy, the technical s
 
 #### 3. Essential Resources for the Role
 - [Product-Minded Engineering](#product-minded-engineering)
-- [Proposal and Estimation Guide (Strategic Level)](../templates/proposal-and-estimation-guide.md)
-- [Estimation Guidance](../templates/proposal-and-estimation-guide.md#8-estimation-guidance)
+- [Proposal and Estimation Guide (Strategic Level)](../templates-and-guides/proposal-and-estimation-guide.md)
+- [Estimation Guidance](../templates-and-guides/proposal-and-estimation-guide.md#8-estimation-guidance)
 - [Director Onboarding](#director-of-engineering-first-30-days)
 - [Director Long-Term Strategy](#director-of-engineering-long-term-success)
 
@@ -796,7 +799,7 @@ The CTO (Chief Technology Officer) ensures that the company's technology is a st
 
 #### 3. Essential Resources for the Role
 - [Product-Minded Engineering](#product-minded-engineering)
-- [Proposal and Estimation Guide](../templates/proposal-and-estimation-guide.md)
+- [Proposal and Estimation Guide](../templates-and-guides/proposal-and-estimation-guide.md)
 - [CTO Onboarding](#cto-first-30-days)
 - [CTO Long-Term Strategy](#cto-long-term-success)
 

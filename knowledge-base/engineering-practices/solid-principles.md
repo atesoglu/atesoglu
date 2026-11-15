@@ -2,7 +2,7 @@
 
 **Summary:** Brief descriptions of SRP, OCP, LSP, ISP and DIP — the five SOLID design principles for maintainable code.
 
-# 1. Single-Responsibility Principle (SRP)
+## 1. Single-Responsibility Principle (SRP)
 
 A class should have **one and only one reason to change**, meaning that a class should have only one job.
 
