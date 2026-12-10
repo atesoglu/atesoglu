@@ -101,8 +101,9 @@ fi
 
 {
     printf '%s\n' "$begin_marker"
-    printf 'export PATH=%q:"$PATH"\n' "$scripts_dir"
-    printf 'export PATH=%q:"$PATH"\n' "$go_bin"
+    # "$PATH" is escaped so it is written literally and expands when sourced.
+    printf 'export PATH=%q:"%s"\n' "$scripts_dir" "\$PATH"
+    printf 'export PATH=%q:"%s"\n' "$go_bin" "\$PATH"
     printf '%s\n' "$end_marker"
 } >>"$rc_file"
 
