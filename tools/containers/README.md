@@ -83,7 +83,7 @@ The PostgreSQL init mount uses `:ro,Z` for SELinux hosts; `Z` is a no-op on
 platforms without SELinux. Memory limits are applied with `--memory` in the
 pure-Podman path and `mem_limit` in the Compose files.
 
-Image tags are mirrored in `tools/scripts/start.sh` and the Compose files.
+Image tags live in both `tools/scripts/start.sh` and the Compose files.
 Dependabot updates the Compose files, so mirror any version bump in
 `start.sh` as well.
 
