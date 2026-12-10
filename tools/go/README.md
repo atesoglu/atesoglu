@@ -26,7 +26,7 @@ Run `make` (or `make help`) for the list.
 | Target | Effect |
 | --- | --- |
 | `make build` | Build every binary into `bin/` (git-ignored) |
-| `make install` | `go install ./cmd/...` into `$GOBIN` — puts the tools on `PATH` |
+| `make install` | `go install ./cmd/...` into `$GOBIN` (or `$(go env GOPATH)/bin`) |
 | `make list` | Print the binaries that will be built |
 | `make test` / `make vet` | `go test ./...` / `go vet ./...` |
 | `make fmt` / `make fmt-check` | Format in place / fail if not gofmt-clean |
@@ -36,11 +36,13 @@ Run `make` (or `make help`) for the list.
 
 `make install` from the repo root does the same thing, via the root [Makefile](../../Makefile).
 
-Every build stamps `main.version` from `git describe`, so each binary can report it:
+For one-time setup, run [`../scripts/register.sh`](../scripts/register.sh). It
+runs `make install` and adds the Go binary directory plus `tools/scripts` to your
+shell startup file. Otherwise, add the install directory to `PATH` yourself.
 
-```bash
-make build && ./bin/mytool -version
-```
+The Makefile passes `-X main.version=$(git describe --tags --always --dirty)` in
+`LDFLAGS`. Tools that declare a `version` variable can expose it; the current
+tools do not provide a `-version` flag yet.
 
 Cross-compiling is a `go build` away:
 

@@ -14,8 +14,8 @@ tools/
 ## Quick Start
 
 ```bash
-# Install Go tools to $GOBIN
-make -C tools/go install
+# One-time setup: install the Go tools and register their PATH entries
+tools/scripts/register.sh
 
 # Start container stack
 make up
@@ -24,6 +24,10 @@ make up
 make
 ```
 
+`register.sh` updates `~/.bashrc` (or `~/.zshrc`) so new shells find
+`tools/scripts` and the installed Go binaries. Run `source ~/.bashrc` in the
+current shell to pick up the change.
+
 ## Go CLI (`tools/go/`)
 
 | Utility | Description |
@@ -31,9 +35,20 @@ make
 | `commits` | Fills a date range with empty backdated commits |
 | `rename` | Bulk file renaming (placeholder) |
 
+The quickest way to set up the CLIs is `tools/scripts/register.sh`, which runs
+`make install` and adds the Go binary directory to PATH. To install without
+touching your shell startup file:
+
 ```bash
-go run ./tools/go/cmd/commits
-go run ./tools/go/cmd/rename
+make -C tools/go install
+```
+
+Run from source instead, from the module directory:
+
+```bash
+cd tools/go
+go run ./cmd/commits
+go run ./cmd/rename
 ```
 
 See [tools/go/README.md](go/README.md) for details.
@@ -66,6 +81,7 @@ Bash utilities for the container stack and file operations. Stack scripts use `s
 
 | Script | Purpose |
 |--------|---------|
+| `register.sh` | Install the Go tools and register tool directories on PATH |
 | `start.sh` | Seed .env, start the Podman stack, wait for health, configure Kibana |
 | `stop.sh` | Remove containers and network; keeps volumes |
 | `teardown.sh` | Stop stack — **deletes all volumes** |
