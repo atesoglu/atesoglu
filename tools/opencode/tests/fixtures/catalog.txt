@@ -1,4 +1,4 @@
-# Deterministic free-model catalog for the smoke tests.
+# Deterministic model catalog for the smoke tests.
 # Keep the base IDs free of #variants. The override exists so model availability
 # changes cannot make apply/check idempotence tests flaky.
 opencode/big-pickle
@@ -10,3 +10,5 @@ opencode/muse-ember-1.1-free
 opencode/nemotron-3.5-lightning-free
 opencode/nemotron-3.5-super-vl-free
 opencode/subq-savant-1.4-free
+anthropic/claude-opus-5-5
+anthropic/claude-sonnet-5-5

@@ -28,11 +28,7 @@
   },
 
   "policies": [
-    // Hard free-only guard: deny every provider, then allow the free provider.
-    { "action": "provider.use", "resource": "*", "effect": "deny" },
-    { "action": "provider.use", "resource": "opencode", "effect": "allow" },
-    // Local fallback for manual offline use; no role uses it.
-    { "action": "provider.use", "resource": "ollama", "effect": "allow" },
+@@PROVIDER_POLICY_RULES@@
     // Unapprovable destructive shell guards.
     { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:sudo", "effect": "deny" },

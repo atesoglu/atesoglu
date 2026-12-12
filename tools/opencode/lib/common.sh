@@ -77,6 +77,10 @@ have() {
     command -v "$1" >/dev/null 2>&1
 }
 
+is_valid_profile_name() {
+    [[ "$1" =~ ^[a-z0-9][a-z0-9._-]*$ ]]
+}
+
 require_cmd() {
     have "$1" || fail "Required command not found: $1"
 }

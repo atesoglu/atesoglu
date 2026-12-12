@@ -20,6 +20,7 @@
 - `make opencode-check` — verify the installed OpenCode harness is in sync.
 - `make opencode-doctor` — report dependencies, models, permissions, and MCP status.
 - `make opencode-test` — run the isolated harness smoke tests.
+- `tools/opencode/configure.sh --profile NAME` — switch the active model profile.
 
 ## Definition of done
 
@@ -32,6 +33,7 @@
 
 - `make down` and `tools/scripts/teardown.sh` are hard-denied in OpenCode. Ask the user to run them outside the agent if needed.
 - Do not commit `.env` files or generated credentials.
+- Do not switch to a paid model profile without explicit approval.
 - Do not rewrite history or mass-rename files.
 - Do not hand-edit installed files under the OpenCode config directory; change the payload and re-run `tools/opencode/configure.sh`.
 

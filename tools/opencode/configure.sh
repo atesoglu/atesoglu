@@ -12,9 +12,10 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && p
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 PAYLOAD_DIR="$SCRIPT_DIR/payload"
 TEMPLATE="$PAYLOAD_DIR/opencode.jsonc.tmpl"
-MODELS_FILE="$SCRIPT_DIR/models.env"
+MODELS_FILE="${ATESOGLU_OPENCODE_MODELS:-$SCRIPT_DIR/models.env}"
 REQUIREMENTS_FILE="$SCRIPT_DIR/requirements.tsv"
 PERMISSIONS_CHECK="$SCRIPT_DIR/lib/assert-permissions.jq"
+POLICIES_CHECK="$SCRIPT_DIR/lib/assert-policies.jq"
 
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
@@ -29,6 +30,13 @@ FORCE=0
 LINK=0
 STRICT=0
 DRY_RUN=0
+
+PROFILE_OVERRIDE=""
+PROFILE_NAME=""
+RECORDED_PROFILE=""
+RECORDED_PROFILE_INVALID=0
+PROFILE_FILE=""
+PROVIDER_POLICY_RULES=""
 
 CONFIG_DIR=""
 STATE_DIR=""
@@ -78,8 +86,11 @@ Apply the managed OpenCode configuration, or inspect it without writing.
   --doctor      Report environment, dependencies, models, permissions, MCP.
   --force       Overwrite unmanaged/foreign files after backing them up.
   --link        Symlink static payload files instead of copying them.
+  --profile NAME
+                Select the model profile (free-tier or claude). Defaults to
+                OPENCODE_PROFILE, then the recorded profile, then free-tier.
   --uninstall   Remove only unchanged managed files.
-  --yes         Non-interactive; skip the apply confirmation.
+  --yes         Non-interactive; skip the apply and paid-profile confirmations.
   --strict      Treat warnings as failures (useful with --check/--doctor).
   --help        Show this help.
 
@@ -109,6 +120,13 @@ parse_args() {
             --dry-run) DRY_RUN=1 ;;
             --force) FORCE=1 ;;
             --link) LINK=1 ;;
+            --profile)
+                (($# >= 2)) || die "--profile requires a value."
+                PROFILE_OVERRIDE="$2"
+                is_valid_profile_name "$PROFILE_OVERRIDE" \
+                    || die "Invalid profile name: $PROFILE_OVERRIDE"
+                shift
+                ;;
             --yes) YES=1 ;;
             --strict) STRICT=1 ;;
             --help | -h)
@@ -129,6 +147,115 @@ parse_args() {
     if [[ "$MODE" == "doctor" && "$LINK" == "1" ]]; then
         die "--link is not valid with --doctor."
     fi
+    if [[ "$MODE" == "uninstall" && -n "$PROFILE_OVERRIDE" ]]; then
+        die "--profile is not valid with --uninstall; uninstall removes the recorded profile."
+    fi
+}
+
+read_recorded_profile() {
+    local recorded=""
+    RECORDED_PROFILE=""
+    RECORDED_PROFILE_INVALID=0
+    [[ -f "$PROFILE_FILE" ]] || return 0
+    IFS= read -r recorded <"$PROFILE_FILE" || true
+    recorded="${recorded%$'\r'}"
+    if [[ -z "$recorded" ]] || ! is_valid_profile_name "$recorded"; then
+        RECORDED_PROFILE_INVALID=1
+        return 0
+    fi
+    RECORDED_PROFILE="$recorded"
+}
+
+resolve_profile_selection() {
+    local env_profile="${OPENCODE_PROFILE:-}"
+
+    read_recorded_profile
+    if [[ -n "$PROFILE_OVERRIDE" ]]; then
+        if ((RECORDED_PROFILE_INVALID)); then
+            warn "Ignoring an empty or invalid recorded profile in $PROFILE_FILE."
+        fi
+        PROFILE_NAME="$PROFILE_OVERRIDE"
+    elif [[ -n "$env_profile" ]]; then
+        is_valid_profile_name "$env_profile" || fail "Invalid OPENCODE_PROFILE: $env_profile"
+        if ((RECORDED_PROFILE_INVALID)); then
+            warn "Ignoring an empty or invalid recorded profile in $PROFILE_FILE."
+        fi
+        PROFILE_NAME="$env_profile"
+    else
+        if ((RECORDED_PROFILE_INVALID)); then
+            warn "Recorded profile is empty or invalid in $PROFILE_FILE; using the models.env default."
+        fi
+        PROFILE_NAME="$RECORDED_PROFILE"
+    fi
+}
+
+load_profile_models() {
+    local requested="$PROFILE_NAME"
+
+    if [[ -n "$PROFILE_NAME" ]]; then
+        OPENCODE_PROFILE="$PROFILE_NAME"
+    else
+        unset OPENCODE_PROFILE
+    fi
+    load_models_file "$MODELS_FILE"
+    if [[ -n "$requested" && "$PROFILE" != "$requested" ]]; then
+        fail "models.env selected profile '$PROFILE' but '$requested' was requested."
+    fi
+    PROFILE_NAME="$PROFILE"
+    is_valid_profile_name "$PROFILE_NAME" || fail "Invalid profile selected by $MODELS_FILE: $PROFILE_NAME"
+}
+
+write_profile_state() {
+    local current=""
+    local tmp
+
+    [[ -n "$PROFILE" ]] || die "No profile selected."
+    ensure_dir "$STATE_DIR"
+    if [[ -f "$PROFILE_FILE" ]]; then
+        IFS= read -r current <"$PROFILE_FILE" || true
+        current="${current%$'\r'}"
+        [[ "$current" == "$PROFILE" ]] && return 0
+    fi
+    tmp="$(mktemp "$STATE_DIR/.profile.XXXXXX")"
+    printf '%s\n' "$PROFILE" >"$tmp"
+    chmod 0644 "$tmp"
+    mv -f -- "$tmp" "$PROFILE_FILE"
+}
+
+check_profile_state() {
+    if ((RECORDED_PROFILE_INVALID)); then
+        report_drift "profile" "recorded profile is empty or invalid; expected $PROFILE"
+        return 0
+    fi
+    if [[ -z "$RECORDED_PROFILE" ]]; then
+        if [[ "$PROFILE" != "$DEFAULT_PROFILE" ]]; then
+            report_drift "profile" "no recorded profile; expected $PROFILE"
+        fi
+        return 0
+    fi
+    if [[ "$RECORDED_PROFILE" != "$PROFILE" ]]; then
+        report_drift "profile" "recorded $RECORDED_PROFILE; expected $PROFILE"
+    fi
+}
+
+confirm_paid_switch() {
+    local answer
+
+    [[ "$ALLOW_PAID" == "yes" ]] || return 0
+    [[ "$PROFILE" != "${RECORDED_PROFILE:-}" ]] || return 0
+    ((YES == 0)) || return 0
+    if [[ ! -t 0 ]]; then
+        fail "Profile $PROFILE allows paid providers; re-run with --yes to confirm in a non-interactive shell."
+    fi
+    printf '%sProfile %s allows paid providers. Switch to it? [y/N] %s\n' \
+        "$C_BOLD" "$PROFILE" "$C_RESET"
+    if ! read -r answer; then
+        fail "Aborted; no answer."
+    fi
+    case "$answer" in
+        y | Y | yes | YES | Yes) return 0 ;;
+        *) fail "Aborted; no files changed." ;;
+    esac
 }
 
 managed_entries() {
@@ -157,6 +284,7 @@ render_template() {
 
     [[ -r "$source" ]] || fail "Template not found: $source"
     content="$(<"$source")"
+    content="${content//@@PROVIDER_POLICY_RULES@@/$PROVIDER_POLICY_RULES}"
     content="${content//@@MODEL_ROOT@@/$MODEL_ROOT}"
     content="${content//@@MODEL_BUILD@@/$MODEL_BUILD}"
     content="${content//@@MODEL_FAST@@/$MODEL_FAST}"
@@ -176,6 +304,7 @@ render_template() {
 
 render_payload() {
     make_temp_dir "atesoglu-opencode-render"
+    PROVIDER_POLICY_RULES="$(render_provider_policy_rules)"
     RENDERED_FILE="$TEMP_DIR/opencode.jsonc"
     render_template "$TEMPLATE" "$RENDERED_FILE"
 }
@@ -400,6 +529,7 @@ validate_stage() {
     if ! jq -e '.. | objects | select(.mcp.servers.context7? != null)' "$config_json" >/dev/null; then
         fail "Staged configuration is missing the Context7 MCP entry."
     fi
+    assert_effective_policies "$config_json"
 }
 
 assert_effective_permissions() {
@@ -415,6 +545,19 @@ assert_effective_permissions() {
     fi
 }
 
+assert_effective_policies() {
+    local config_json="$1"
+    local failures
+
+    if ! failures="$(jq -c --arg allowed "$ALLOWED_PROVIDERS" -f "$POLICIES_CHECK" "$config_json" 2>/dev/null)"; then
+        fail "Could not evaluate provider policies from $config_json"
+    fi
+    if [[ "$failures" != "[]" ]]; then
+        jq -r '.[]' <<<"$failures" >&2
+        fail "Effective provider policy assertions failed."
+    fi
+}
+
 report_drift() {
     local path="$1"
     local message="$2"
@@ -425,6 +568,8 @@ report_drift() {
 do_check() {
     local index rel dest mode target expected_hash actual_hash
     CHECK_FAILURES=0
+
+    check_profile_state
 
     for index in "${!ENTRY_RELS[@]}"; do
         rel="${ENTRY_RELS[$index]}"
@@ -602,6 +747,10 @@ plan_apply() {
 print_dry_run() {
     local index rel action
     info "Dry run; no files will be changed."
+    printf '  profile: %s (paid: %s)\n' "$PROFILE" "$ALLOW_PAID"
+    if [[ "$RECORDED_PROFILE" != "$PROFILE" ]]; then
+        printf '  would record profile %s\n' "$PROFILE"
+    fi
 
     if ((PLAN_REMOVE_JSON)); then
         printf '  would back up and remove foreign %s/opencode.json\n' "$CONFIG_DIR"
@@ -628,18 +777,20 @@ apply_plan() {
     local index rel dest mode target source action content changed=0 refreshed=0 removed=0 kept=0
     local stale_mode stale_target
 
-    if ((PLAN_CHANGES == 0)); then
-        strict_warnings
-        info "No changes; configuration is already in sync."
-        return 0
-    fi
-
     if ((DRY_RUN)); then
         print_dry_run
         return 0
     fi
 
+    if ((PLAN_CHANGES == 0)); then
+        strict_warnings
+        confirm_paid_switch
+        info "No changes; configuration is already in sync (profile: $PROFILE)."
+        return 0
+    fi
+
     strict_warnings
+    confirm_paid_switch
     confirm_apply
 
     ensure_dir "$CONFIG_DIR"
@@ -717,6 +868,7 @@ apply_plan() {
     printf '  manifest refreshed: %d\n' "$refreshed"
     printf '  removed: %d\n' "$removed"
     printf '  kept modified: %d\n' "$kept"
+    printf '  profile: %s\n' "$PROFILE"
     printf '  state: %s\n' "$STATE_DIR"
     if [[ -d "$BACKUP_DIR" ]]; then
         printf '  backup: %s\n' "$BACKUP_DIR"
@@ -749,11 +901,23 @@ do_uninstall() {
     CONFIG_DIR="$(resolve_config_dir)"
     STATE_DIR="$(resolve_state_dir)"
     MANIFEST_FILE="$STATE_DIR/manifest.tsv"
+    PROFILE_FILE="$STATE_DIR/profile"
     BACKUP_STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$$"
     BACKUP_DIR="$STATE_DIR/backups/$BACKUP_STAMP"
 
     read_manifest
     if ((${#MANIFEST_PATHS[@]} == 0)); then
+        if ((DRY_RUN)); then
+            if [[ -f "$PROFILE_FILE" ]]; then
+                printf '  would remove profile state\n'
+            fi
+            info "No managed files to uninstall."
+            return 0
+        fi
+        if [[ -f "$PROFILE_FILE" ]]; then
+            rm -f -- "$PROFILE_FILE"
+            info "Removed recorded profile state."
+        fi
         info "No managed files to uninstall."
         return 0
     fi
@@ -827,7 +991,7 @@ do_uninstall() {
         done
         write_manifest
     else
-        rm -f -- "$MANIFEST_FILE"
+        rm -f -- "$MANIFEST_FILE" "$PROFILE_FILE"
     fi
 
     ok "Uninstalled managed OpenCode files."
@@ -841,7 +1005,7 @@ do_uninstall() {
 
 doctor_online_models() {
     local api="$TEMP_DIR/models-dev.json"
-    local spec model cost_state variant_ok failed=0
+    local spec model provider model_id cost_state variant_ok input output failed=0
 
     if ! have curl; then
         warn "curl is missing; online models.dev variant and cost checks were skipped."
@@ -851,7 +1015,7 @@ doctor_online_models() {
         warn "models.dev is unavailable; online variant and cost checks were skipped."
         return 0
     fi
-    if ! jq -e '.["opencode"].models' "$api" >/dev/null 2>&1; then
+    if ! jq -e 'type == "object"' "$api" >/dev/null 2>&1; then
         warn "models.dev returned an unexpected payload; online checks were skipped."
         return 0
     fi
@@ -859,9 +1023,17 @@ doctor_online_models() {
     while IFS= read -r spec; do
         [[ -n "$spec" ]] || continue
         parse_model_spec "$spec"
-        model="$(jq -c --arg base "$P_MODEL_ID" '.["opencode"].models[$base] // empty' "$api")"
+        provider="$P_MODEL_PROVIDER"
+        model_id="$P_MODEL_ID"
+
+        if ! jq -e --arg provider "$provider" 'has($provider)' "$api" >/dev/null 2>&1; then
+            warn "$spec: provider '$provider' is not listed in models.dev; variant and cost checks skipped."
+            continue
+        fi
+        model="$(jq -c --arg provider "$provider" --arg model "$model_id" \
+            '.[$provider].models[$model] // empty' "$api")"
         if [[ -z "$model" ]]; then
-            warn "$spec is not listed in models.dev; variant and cost checks skipped for it."
+            warn "$spec: model is not listed under provider '$provider' in models.dev; variant and cost checks skipped."
             continue
         fi
 
@@ -881,8 +1053,14 @@ doctor_online_models() {
             zero) ok "$spec: zero cost" ;;
             unknown) warn "$spec: cost data is unknown in models.dev." ;;
             nonzero)
-                err "$spec: models.dev reports a nonzero input/output cost."
-                failed=1
+                if [[ "$ALLOW_PAID" == "yes" ]]; then
+                    input="$(jq -r '.cost.input // 0' <<<"$model")"
+                    output="$(jq -r '.cost.output // 0' <<<"$model")"
+                    ok "$spec: paid model (models.dev input=$input output=$output per 1M tokens)"
+                else
+                    err "$spec: models.dev reports a nonzero input/output cost, but profile $PROFILE is free-only."
+                    failed=1
+                fi
                 ;;
         esac
     done < <(configured_model_candidates)
@@ -921,7 +1099,7 @@ doctor_agents() {
     return "$failed"
 }
 
-doctor_mcp() {
+doctor_config() {
     local config_json="$TEMP_DIR/config.json"
     local config_err="$TEMP_DIR/config.err"
     local mcp_output=""
@@ -941,6 +1119,12 @@ doctor_mcp() {
     else
         err "Context7 entry is missing from the parsed configuration."
         failed=1
+    fi
+
+    if ! (assert_effective_policies "$config_json"); then
+        failed=1
+    else
+        ok "Provider policy matches profile $PROFILE ($ALLOWED_PROVIDERS)."
     fi
 
     if have timeout; then
@@ -969,6 +1153,7 @@ do_doctor() {
     CONFIG_DIR="$(resolve_config_dir)"
     STATE_DIR="$(resolve_state_dir)"
     MANIFEST_FILE="$STATE_DIR/manifest.tsv"
+    PROFILE_FILE="$STATE_DIR/profile"
     printf '  config: %s\n' "$CONFIG_DIR"
     printf '  state:  %s\n' "$STATE_DIR"
     if [[ -f "$MANIFEST_FILE" ]]; then
@@ -999,10 +1184,24 @@ do_doctor() {
         ok "OpenCode $version"
     fi
 
-    load_models_file "$MODELS_FILE"
+    resolve_profile_selection
+    load_profile_models
     validate_models_file
     load_model_catalog
     resolve_all_models
+
+    info "Model profile"
+    printf '  active:   %s\n' "$PROFILE"
+    printf '  paid:     %s\n' "$ALLOW_PAID"
+    printf '  allowed:  %s\n' "$ALLOWED_PROVIDERS"
+    if [[ -n "$RECORDED_PROFILE" ]]; then
+        printf '  recorded: %s\n' "$RECORDED_PROFILE"
+    else
+        printf '  recorded: (none; default %s)\n' "$DEFAULT_PROFILE"
+    fi
+    if [[ -n "$RECORDED_PROFILE" && "$RECORDED_PROFILE" != "$PROFILE" ]]; then
+        warn "Installed profile is $RECORDED_PROFILE; evaluating $PROFILE. Run configure.sh --profile $PROFILE to apply it."
+    fi
 
     info "Model roles"
     for role in "${MODEL_ROLES[@]}"; do
@@ -1015,7 +1214,7 @@ do_doctor() {
     if ! doctor_agents; then
         failed=1
     fi
-    if ! doctor_mcp; then
+    if ! doctor_config; then
         failed=1
     fi
 
@@ -1041,10 +1240,12 @@ do_apply_or_check() {
     CONFIG_DIR="$(resolve_config_dir)"
     STATE_DIR="$(resolve_state_dir)"
     MANIFEST_FILE="$STATE_DIR/manifest.tsv"
+    PROFILE_FILE="$STATE_DIR/profile"
     BACKUP_STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$$"
     BACKUP_DIR="$STATE_DIR/backups/$BACKUP_STAMP"
 
-    load_models_file "$MODELS_FILE"
+    resolve_profile_selection
+    load_profile_models
     validate_models_file
     load_model_catalog
     resolve_all_models
@@ -1060,6 +1261,9 @@ do_apply_or_check() {
     validate_stage
     plan_apply
     apply_plan
+    if ((DRY_RUN == 0)); then
+        write_profile_state
+    fi
 }
 
 main() {

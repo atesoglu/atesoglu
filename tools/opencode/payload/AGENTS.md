@@ -7,9 +7,10 @@
 
 ## Model policy
 
-- Use free OpenCode models only. Never route to a paid provider or select a paid model from the `opencode` catalog.
-- Local Ollama is allowed only as a manual offline fallback; do not assign it to a role.
-- Do not switch models mid-task unless explicitly asked. If a free model is rate-limited, report it and use the configured fallback.
+- Use the models assigned by the active OpenCode profile. `free-tier` uses free OpenCode models; a paid profile such as `claude` may use paid providers. Do not use a provider outside the profile's allowed providers.
+- Profile changes are applied with `tools/opencode/configure.sh --profile NAME`; OpenCode does not read `models.env` at runtime. Never switch to a paid profile without explicit user approval.
+- Local Ollama is never assigned to a role. In profiles that allow the `ollama` provider (`free-tier`), it is a manual offline fallback only.
+- Do not switch models mid-task unless explicitly asked. If the active model is rate-limited or unavailable, report it and use the configured fallback.
 
 ## Completion standard
 

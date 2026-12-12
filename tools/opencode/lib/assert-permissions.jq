@@ -1,6 +1,9 @@
 # Asserts the effective permission tails produced by
 # `opencode debug agents --standalone`.
 #
+# Provider policies are not exposed in this output; lib/assert-policies.jq
+# checks them from `opencode debug config --standalone`.
+#
 # Input: the JSON array printed by that command.
 # Output: an array of human-readable failures. An empty array means all checks
 # passed. Use: jq -e 'length == 0' lib/assert-permissions.jq <agents.json>

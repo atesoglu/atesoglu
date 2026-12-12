@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Developer check for the free-model map.
+# Developer check for a model profile.
 #
 # Verifies every configured candidate against:
 #   - `opencode models --standalone` in an isolated home (clean-install view)
@@ -15,27 +15,69 @@ IFS=$'\n\t'
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 OPENCODE_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-MODELS_FILE="$OPENCODE_DIR/models.env"
+MODELS_FILE="${ATESOGLU_OPENCODE_MODELS:-$OPENCODE_DIR/models.env}"
 
 # shellcheck source=../lib/common.sh
 source "$OPENCODE_DIR/lib/common.sh"
 # shellcheck source=../lib/models.sh
 source "$OPENCODE_DIR/lib/models.sh"
 
+usage() {
+    cat <<'EOF'
+Usage: tools/opencode/tests/model-variants.sh [--profile NAME]
+
+Check every role candidate for a profile against the clean OpenCode catalog and
+models.dev. Without --profile, OPENCODE_PROFILE then the default profile is used.
+
+Requires curl, jq, opencode, and network access.
+EOF
+}
+
+parse_args() {
+    while (($# > 0)); do
+        case "$1" in
+            --profile)
+                (($# >= 2)) || die "--profile requires a value."
+                PROFILE_OVERRIDE="$2"
+                is_valid_profile_name "$PROFILE_OVERRIDE" \
+                    || die "Invalid profile name: $PROFILE_OVERRIDE"
+                shift
+                ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            *)
+                usage >&2
+                die "Unknown option: $1"
+                ;;
+        esac
+        shift
+    done
+}
+
 main() {
+    PROFILE_OVERRIDE=""
+    parse_args "$@"
+
     require_cmd opencode
     require_cmd curl
     require_cmd jq
 
+    if [[ -n "$PROFILE_OVERRIDE" ]]; then
+        OPENCODE_PROFILE="$PROFILE_OVERRIDE"
+    fi
+
     make_temp_dir "atesoglu-opencode-model-variants"
     local api="$TEMP_DIR/models-dev.json"
     local catalog="$TEMP_DIR/models.txt"
-    local spec base variant model cost_state role value candidate selected
+    local spec base variant provider model_id model cost_state role value candidate selected input output
     local failures=0
     local -a candidates
 
     load_models_file "$MODELS_FILE"
     validate_models_file
+    info "Profile: $PROFILE (paid: $ALLOW_PAID; allowed: $ALLOWED_PROVIDERS)"
 
     mkdir -p "$TEMP_DIR/home/.config/opencode" "$TEMP_DIR/data" "$TEMP_DIR/cache" "$TEMP_DIR/state" "$TEMP_DIR/tmp"
     if ! env -u OPENCODE_CONFIG -u OPENCODE_CONFIG_CONTENT \
@@ -55,8 +97,8 @@ main() {
     if ! curl -fsSL --max-time 30 -o "$api" "https://models.dev/api.json"; then
         fail "Could not download https://models.dev/api.json."
     fi
-    if ! jq -e '.["opencode"].models' "$api" >/dev/null 2>&1; then
-        fail "models.dev did not return the opencode provider catalog."
+    if ! jq -e 'type == "object"' "$api" >/dev/null 2>&1; then
+        fail "models.dev did not return the expected provider catalog."
     fi
 
     info "Role coverage in a clean catalog"
@@ -94,13 +136,20 @@ main() {
         [[ -n "$spec" ]] || continue
         base="$(model_base_of "$spec")"
         variant="$(model_variant_of "$spec")"
+        provider="${base%%/*}"
+        model_id="${base#*/}"
 
         if ! grep -Fxq -- "$base" "$catalog"; then
             warn "$spec: not offered by a clean install; fallback only on this host"
             continue
         fi
 
-        model="$(jq -c --arg base "${base#opencode/}" '.["opencode"].models[$base] // empty' "$api")"
+        if ! jq -e --arg provider "$provider" 'has($provider)' "$api" >/dev/null 2>&1; then
+            warn "$spec: provider '$provider' is not listed in models.dev; variant and cost checks skipped"
+            continue
+        fi
+        model="$(jq -c --arg provider "$provider" --arg base "$model_id" \
+            '.[$provider].models[$base] // empty' "$api")"
         if [[ -z "$model" ]]; then
             warn "$spec: base model is missing from models.dev; variant and cost checks skipped"
             continue
@@ -124,8 +173,14 @@ main() {
             zero) ok "$spec: base + variant + zero cost" ;;
             unknown) warn "$spec: cost data is unknown in models.dev" ;;
             nonzero)
-                err "$spec: models.dev reports a nonzero input/output cost"
-                failures=$((failures + 1))
+                if [[ "$ALLOW_PAID" == "yes" ]]; then
+                    input="$(jq -r '.cost.input // 0' <<<"$model")"
+                    output="$(jq -r '.cost.output // 0' <<<"$model")"
+                    ok "$spec: paid model (input=$input output=$output per 1M tokens)"
+                else
+                    err "$spec: models.dev reports a nonzero input/output cost"
+                    failures=$((failures + 1))
+                fi
                 ;;
         esac
     done < <(configured_model_candidates)
@@ -136,7 +191,7 @@ main() {
     if ((${#WARNINGS[@]} > 0)); then
         printf '%d warning(s); inspect the output above.\n' "${#WARNINGS[@]}"
     fi
-    ok "All required roles have an available free model."
+    ok "All required roles have an available model for profile $PROFILE."
 }
 
 main "$@"

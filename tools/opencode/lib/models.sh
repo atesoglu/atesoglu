@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Model loading, free-only validation, catalog resolution, and rendered-model
-# assertions for tools/opencode/configure.sh.
+# Model loading, profile-policy validation, catalog resolution, and rendered
+# model assertions for tools/opencode/configure.sh.
 
 if [[ -n "${_ATESOGLU_OPENCODE_MODELS_SH:-}" ]]; then
     return 0
@@ -8,7 +8,6 @@ fi
 _ATESOGLU_OPENCODE_MODELS_SH=1
 
 MODEL_ROLES=(BUILD ORCHESTRATOR ARCHITECT IMPLEMENTER TESTER REVIEWER FAST VISION)
-MODEL_AGENT_IDS=(build plan explore general title summary compaction orchestrator architect implementer tester reviewer)
 
 CATALOG_MODELS=()
 CATALOG_OK=0
@@ -29,6 +28,13 @@ P_MODEL_ID=""
 P_MODEL_VARIANT=""
 RESOLVED_MODEL=""
 
+PROFILE=""
+DEFAULT_PROFILE=""
+ALLOWED_PROVIDERS=""
+ALLOW_PAID=""
+FREE_PROVIDERS=""
+MANUAL_ONLY_PROVIDERS=""
+
 load_models_file() {
     local file="$1"
     [[ -r "$file" ]] || fail "Model map not found: $file"
@@ -36,13 +42,77 @@ load_models_file() {
     source "$file"
 }
 
+provider_in_list() {
+    local needle="$1"
+    local list="$2"
+    local item
+    local -a items
+
+    IFS=' ' read -r -a items <<<"$list"
+    for item in "${items[@]}"; do
+        [[ "$item" == "$needle" ]] && return 0
+    done
+    return 1
+}
+
+validate_provider_list() {
+    local label="$1"
+    local value="$2"
+    local provider
+    local -a providers
+
+    IFS=' ' read -r -a providers <<<"$value"
+    for provider in "${providers[@]}"; do
+        [[ "$provider" =~ ^[a-z0-9][a-z0-9._-]*$ ]] \
+            || fail "Profile $PROFILE has an invalid provider in $label: $provider"
+    done
+}
+
+validate_profile_policy() {
+    local provider
+    local -a providers
+    local -A seen=()
+
+    [[ -n "${DEFAULT_PROFILE:-}" ]] || fail "DEFAULT_PROFILE is not set."
+    is_valid_profile_name "$DEFAULT_PROFILE" || fail "Invalid DEFAULT_PROFILE: $DEFAULT_PROFILE"
+    [[ -n "${PROFILE:-}" ]] || fail "Model profile is not set."
+    [[ -n "${ALLOWED_PROVIDERS:-}" ]] || fail "Profile $PROFILE is missing ALLOWED_PROVIDERS."
+    case "${ALLOW_PAID:-}" in
+        yes | no) ;;
+        *) fail "Profile $PROFILE has invalid ALLOW_PAID: ${ALLOW_PAID:-<missing>} (expected yes or no)" ;;
+    esac
+
+    validate_provider_list "ALLOWED_PROVIDERS" "$ALLOWED_PROVIDERS"
+    IFS=' ' read -r -a providers <<<"$ALLOWED_PROVIDERS"
+    ((${#providers[@]} > 0)) || fail "Profile $PROFILE has an empty ALLOWED_PROVIDERS."
+    for provider in "${providers[@]}"; do
+        [[ -z "${seen[$provider]:-}" ]] || fail "Profile $PROFILE lists duplicate provider '$provider' in ALLOWED_PROVIDERS."
+        seen["$provider"]=1
+    done
+
+    validate_provider_list "FREE_PROVIDERS" "${FREE_PROVIDERS:-}"
+    validate_provider_list "MANUAL_ONLY_PROVIDERS" "${MANUAL_ONLY_PROVIDERS:-}"
+}
+
 validate_model_spec() {
     local spec="$1"
-    local base variant
+    local base variant provider
+
     [[ -n "$spec" ]] || fail "Empty model candidate in models.env"
-    [[ "$spec" == opencode/* ]] || fail "Free-model guard: model must use the opencode/ provider: $spec"
     base="${spec%%#*}"
-    [[ "$base" =~ ^opencode/[A-Za-z0-9._:-]+$ ]] || fail "Invalid model ID: $spec"
+    [[ "$base" =~ ^([A-Za-z0-9][A-Za-z0-9._-]*)/([A-Za-z0-9][A-Za-z0-9._:/@-]*)$ ]] \
+        || fail "Invalid model ID: $spec"
+    provider="${BASH_REMATCH[1]}"
+
+    provider_in_list "$provider" "$ALLOWED_PROVIDERS" \
+        || fail "Profile $PROFILE does not allow provider '$provider': $spec"
+    if provider_in_list "$provider" "${MANUAL_ONLY_PROVIDERS:-}"; then
+        fail "Provider '$provider' is manual-only and cannot be assigned to a role: $spec"
+    fi
+    if [[ "$ALLOW_PAID" == "no" ]] && ! provider_in_list "$provider" "${FREE_PROVIDERS:-}"; then
+        fail "Profile $PROFILE is free-only; provider '$provider' is not in FREE_PROVIDERS: $spec"
+    fi
+
     if [[ "$spec" == *#* ]]; then
         variant="${spec#*#}"
         [[ -n "$variant" && "$variant" =~ ^[A-Za-z0-9._-]+$ ]] || fail "Invalid model variant: $spec"
@@ -52,6 +122,8 @@ validate_model_spec() {
 validate_models_file() {
     local role value candidate
     local -a candidates
+
+    validate_profile_policy
     for role in "${MODEL_ROLES[@]}"; do
         value="${!role:-}"
         if [[ "$role" == "VISION" && -z "$value" ]]; then
@@ -162,9 +234,9 @@ resolve_role() {
     done
 
     if ((required)); then
-        fail "$role: none of these configured free models are available: $value"
+        fail "$role: none of these configured models are available: $value"
     fi
-    warn "$role: none of these configured free models are available: $value"
+    warn "$role: none of these configured models are available: $value"
     return 1
 }
 
@@ -227,6 +299,22 @@ configured_model_candidates() {
             [[ -n "$candidate" ]] && printf '%s\n' "$candidate"
         done < <(role_candidates "$role" | tr ' ' '\n')
     done | sort -u
+}
+
+# Renders the provider allowlist for the active profile. OpenCode policies use
+# last-match-wins, so the deny-all rule is always first and the profile allows
+# override it. The generated lines end with commas because they are followed by
+# the static shell policy block in the template.
+render_provider_policy_rules() {
+    local provider
+    local -a providers
+
+    printf '%s\n' '    // Deny every provider first, then allow the active profile.'
+    printf '%s\n' '    { "action": "provider.use", "resource": "*", "effect": "deny" },'
+    IFS=' ' read -r -a providers <<<"$ALLOWED_PROVIDERS"
+    for provider in "${providers[@]}"; do
+        printf '    { "action": "provider.use", "resource": "%s", "effect": "allow" },\n' "$provider"
+    done
 }
 
 assert_agent_models() {
