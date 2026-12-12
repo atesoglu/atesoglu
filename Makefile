@@ -4,7 +4,7 @@
 
 .PHONY: help
 help: ## Show this help
-	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-20s %s\n", $$1, $$2}'
 
 # Go CLI tools
 .PHONY: tools-install
@@ -66,14 +66,31 @@ clean-dotnet: ## Delete bin/ and obj/ directories in .NET projects
 rename-files: ## Tidy filenames (strip prefixes, underscores to spaces)
 	tools/scripts/renamer.sh
 
+# OpenCode harness
+.PHONY: opencode-configure
+opencode-configure: ## Install or update the managed OpenCode configuration
+	tools/opencode/configure.sh
+
+.PHONY: opencode-check
+opencode-check: ## Report drift in the managed OpenCode configuration
+	tools/opencode/configure.sh --check
+
+.PHONY: opencode-doctor
+opencode-doctor: ## Report OpenCode dependencies, models, permissions, and MCP
+	tools/opencode/configure.sh --doctor
+
+.PHONY: opencode-test
+opencode-test: ## Run the isolated OpenCode harness smoke tests
+	tools/opencode/tests/smoke.sh
+
 # Linting
 .PHONY: lint
 lint: shell-lint tools-lint ## Run local lint checks (ShellCheck + Go)
 
 .PHONY: shell-lint
 shell-lint: ## Syntax-check and ShellCheck every script
-	git ls-files '*.sh' | xargs -r -n1 bash -n
-	git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
+	git ls-files --cached --others --exclude-standard '*.sh' | sort -u | xargs -r -n1 bash -n
+	git ls-files --cached --others --exclude-standard '*.sh' | sort -u | xargs -r shellcheck -x --source-path=.
 
 .PHONY: compose-config
 compose-config: ## Validate optional Compose files (needs Compose v2)

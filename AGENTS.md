@@ -1,0 +1,40 @@
+# atesoglu repository instructions
+
+## Repo map
+
+- `tools/go` — Go CLI tools and tests.
+- `tools/scripts` — Podman-first developer scripts.
+- `tools/containers` — container and Compose definitions.
+- `knowledge-base` — reference material.
+- `prompts` — reusable prompts that may become commands or skills.
+- `tools/opencode` — the OpenCode harness payload and installer.
+
+## Commands
+
+- `make tools-test` — Go tests.
+- `make tools-lint` — Go fmt/vet.
+- `make lint` — ShellCheck + Go lint.
+- `make compose-config` — optional Compose validation.
+- `make tools-build` / `make tools-install` when relevant.
+- `make opencode-configure` — install or update the managed OpenCode configuration.
+- `make opencode-check` — verify the installed OpenCode harness is in sync.
+- `make opencode-doctor` — report dependencies, models, permissions, and MCP status.
+- `make opencode-test` — run the isolated harness smoke tests.
+
+## Definition of done
+
+- `make lint` and `make tools-test` pass.
+- `git diff --check` is clean.
+- No CRLF line endings.
+- Relevant docs are updated.
+
+## Boundaries
+
+- `make down` and `tools/scripts/teardown.sh` are hard-denied in OpenCode. Ask the user to run them outside the agent if needed.
+- Do not commit `.env` files or generated credentials.
+- Do not rewrite history or mass-rename files.
+- Do not hand-edit installed files under the OpenCode config directory; change the payload and re-run `tools/opencode/configure.sh`.
+
+## Tool availability
+
+- `shellcheck` is required by `make lint`; provisioning owns installing it. If it is missing, report the gap rather than silently skipping lint.

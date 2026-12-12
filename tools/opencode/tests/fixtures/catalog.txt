@@ -1,0 +1,12 @@
+# Deterministic free-model catalog for the smoke tests.
+# Keep the base IDs free of #variants. The override exists so model availability
+# changes cannot make apply/check idempotence tests flaky.
+opencode/big-pickle
+opencode/deepseek-v4.1-flash-free
+opencode/flint-40b-free
+opencode/flint-v1.1-free
+opencode/hy4-flash-free
+opencode/muse-ember-1.1-free
+opencode/nemotron-3.5-lightning-free
+opencode/nemotron-3.5-super-vl-free
+opencode/subq-savant-1.4-free

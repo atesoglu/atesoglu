@@ -1,0 +1,367 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "model": "@@MODEL_ROOT@@",
+  "default_agent": "build",
+
+  "share": "disabled",
+  "update": "notify",
+
+  "formatter": true,
+  "lsp": false,
+
+  "tool_output": {
+    "max_lines": 1200,
+    "max_bytes": 32768
+  },
+
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "keep": { "tokens": 20000 },
+    "buffer": "20%"
+  },
+
+  "experimental": {
+    "todo": true,
+    "subagent_depth": 1
+  },
+
+  "policies": [
+    // Hard free-only guard: deny every provider, then allow the free provider.
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "opencode", "effect": "allow" },
+    // Local fallback for manual offline use; no role uses it.
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" },
+    // Unapprovable destructive shell guards.
+    { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sudo", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -fr *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -r *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -R *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -Rf *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -fR *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -f -r *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -f -R *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm --force --recursive *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm --recursive --force *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm --recursive *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git reset --hard *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git reset --hard", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -- .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -f *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -f", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore .", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --force *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --force-with-lease *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--force-with-lease*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -f *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push +*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push :*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --mirror *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--mirror*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --prune *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--prune*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push --delete *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--delete*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -d *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * -d *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * +*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * :*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:make down *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:make down", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:make teardown *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:make teardown", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tools/scripts/teardown.sh *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:tools/scripts/teardown.sh", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*teardown.sh*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh pr merge *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh pr merge", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:npm publish *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:npm publish", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:dotnet nuget push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cargo publish *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cargo publish", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:podman system prune *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:podman system prune", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:podman volume prune *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:podman volume prune", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:docker system prune *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:docker system prune", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:docker volume prune *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:docker volume prune", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:crontab *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:systemctl *", "effect": "deny" }
+  ],
+
+  "permissions": [
+    // External access is prompted by default.
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    // Secret directories are blocked before the prompt.
+    { "action": "external_directory", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.config/gh/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.kube/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.docker/*", "effect": "deny" },
+    // Environment files: read/edit ask, examples allowed.
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "edit", "resource": "*.env", "effect": "ask" },
+    { "action": "edit", "resource": "*.env.*", "effect": "ask" },
+    { "action": "edit", "resource": "*.env.example", "effect": "allow" },
+    // Secret files and credential stores.
+    { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/gh/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.config/gh/*", "effect": "deny" },
+    { "action": "read", "resource": "~/.kube/config", "effect": "deny" },
+    { "action": "edit", "resource": "~/.kube/config", "effect": "deny" },
+    { "action": "read", "resource": "~/.docker/config.json", "effect": "deny" },
+    { "action": "edit", "resource": "~/.docker/config.json", "effect": "deny" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    // Shell baseline: anything not allowed below asks.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    // Safe, routine commands.
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --list *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -v", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -vv", "effect": "allow" },
+    { "action": "shell", "resource": "git remote -v", "effect": "allow" },
+    { "action": "shell", "resource": "go test *", "effect": "allow" },
+    { "action": "shell", "resource": "go build *", "effect": "allow" },
+    { "action": "shell", "resource": "go vet *", "effect": "allow" },
+    { "action": "shell", "resource": "gofmt -l *", "effect": "allow" },
+    { "action": "shell", "resource": "make tools-test *", "effect": "allow" },
+    { "action": "shell", "resource": "make tools-build *", "effect": "allow" },
+    { "action": "shell", "resource": "make tools-lint *", "effect": "allow" },
+    { "action": "shell", "resource": "make lint *", "effect": "allow" },
+    { "action": "shell", "resource": "make compose-config *", "effect": "allow" },
+    { "action": "shell", "resource": "dotnet build *", "effect": "allow" },
+    { "action": "shell", "resource": "dotnet test *", "effect": "allow" },
+    { "action": "shell", "resource": "dotnet format --verify-no-changes *", "effect": "allow" },
+    { "action": "shell", "resource": "npm test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run build *", "effect": "allow" },
+    { "action": "shell", "resource": "npm run lint *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo test *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo build *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo check *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo clippy *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo fmt --check *", "effect": "allow" },
+    { "action": "shell", "resource": "rustfmt --check *", "effect": "allow" },
+    { "action": "shell", "resource": "pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "tsc --noEmit *", "effect": "allow" },
+    { "action": "shell", "resource": "cmake --build *", "effect": "allow" },
+    { "action": "shell", "resource": "clang++ -fsyntax-only *", "effect": "allow" },
+    { "action": "shell", "resource": "clang-format --dry-run *", "effect": "allow" },
+    { "action": "shell", "resource": "clang-tidy *", "effect": "allow" },
+    { "action": "shell", "resource": "shellcheck *", "effect": "allow" },
+    { "action": "shell", "resource": "shfmt -d *", "effect": "allow" },
+    { "action": "shell", "resource": "markdownlint-cli2 *", "effect": "allow" },
+    { "action": "shell", "resource": "prettier --check *", "effect": "allow" },
+    { "action": "shell", "resource": "make up *", "effect": "allow" },
+    { "action": "shell", "resource": "make status *", "effect": "allow" },
+    { "action": "shell", "resource": "make logs *", "effect": "allow" },
+    { "action": "shell", "resource": "make stop *", "effect": "allow" },
+    { "action": "shell", "resource": "make backup *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr diff *", "effect": "allow" },
+    { "action": "shell", "resource": "gh issue view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh run list *", "effect": "allow" },
+    { "action": "shell", "resource": "gh run view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh repo view *", "effect": "allow" },
+    // Explicit asks and commit safeguards.
+    { "action": "shell", "resource": "cargo clippy *--fix*", "effect": "ask" },
+    { "action": "shell", "resource": "clang-tidy *--fix*", "effect": "ask" },
+    { "action": "shell", "resource": "npm run lint *--fix*", "effect": "ask" },
+    { "action": "shell", "resource": "markdownlint-cli2 *--fix*", "effect": "ask" },
+    { "action": "shell", "resource": "git commit *--amend*", "effect": "ask" },
+    { "action": "shell", "resource": "git commit --amend *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git rebase *", "effect": "ask" },
+    { "action": "shell", "resource": "git merge *", "effect": "ask" },
+    { "action": "shell", "resource": "git cherry-pick *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr create *", "effect": "ask" },
+    { "action": "shell", "resource": "gh issue create *", "effect": "ask" },
+    { "action": "shell", "resource": "gh release create *", "effect": "ask" },
+    { "action": "shell", "resource": "gh api *", "effect": "ask" },
+    { "action": "shell", "resource": "npm install *", "effect": "ask" },
+    { "action": "shell", "resource": "pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "dotnet add package *", "effect": "ask" },
+    { "action": "shell", "resource": "go get *", "effect": "ask" },
+    { "action": "shell", "resource": "make restore *", "effect": "ask" },
+    { "action": "shell", "resource": "make psql", "effect": "ask" },
+    { "action": "shell", "resource": "podman run *", "effect": "ask" },
+    { "action": "shell", "resource": "docker run *", "effect": "ask" },
+    { "action": "shell", "resource": "curl *", "effect": "ask" },
+    { "action": "shell", "resource": "wget *", "effect": "ask" },
+    { "action": "shell", "resource": "chmod *", "effect": "ask" },
+    { "action": "shell", "resource": "chown *", "effect": "ask" },
+    { "action": "shell", "resource": "kill *", "effect": "ask" },
+    { "action": "shell", "resource": "pkill *", "effect": "ask" },
+    { "action": "shell", "resource": "ssh *", "effect": "ask" },
+    { "action": "shell", "resource": "scp *", "effect": "ask" },
+    // Hard denies must be last so they override any earlier allow.
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -r *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -R *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -Rf *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -fR *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -f -r *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -f -R *", "effect": "deny" },
+    { "action": "shell", "resource": "rm --force --recursive *", "effect": "deny" },
+    { "action": "shell", "resource": "rm --recursive --force *", "effect": "deny" },
+    { "action": "shell", "resource": "rm --recursive *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout -- .", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout .", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout -f *", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout -f", "effect": "deny" },
+    { "action": "shell", "resource": "git restore .", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force-with-lease *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--force-with-lease*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f *", "effect": "deny" },
+    { "action": "shell", "resource": "git push * -f *", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f", "effect": "deny" },
+    { "action": "shell", "resource": "git push +*", "effect": "deny" },
+    { "action": "shell", "resource": "git push :*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --mirror *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --prune *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--prune*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --delete *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--delete*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -d *", "effect": "deny" },
+    { "action": "shell", "resource": "git push * -d *", "effect": "deny" },
+    { "action": "shell", "resource": "git push * +*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * :*", "effect": "deny" },
+    { "action": "shell", "resource": "podman system prune *", "effect": "deny" },
+    { "action": "shell", "resource": "podman system prune", "effect": "deny" },
+    { "action": "shell", "resource": "podman volume prune *", "effect": "deny" },
+    { "action": "shell", "resource": "podman volume prune", "effect": "deny" },
+    { "action": "shell", "resource": "docker system prune *", "effect": "deny" },
+    { "action": "shell", "resource": "docker system prune", "effect": "deny" },
+    { "action": "shell", "resource": "docker volume prune *", "effect": "deny" },
+    { "action": "shell", "resource": "docker volume prune", "effect": "deny" },
+    { "action": "shell", "resource": "make down *", "effect": "deny" },
+    { "action": "shell", "resource": "make down", "effect": "deny" },
+    { "action": "shell", "resource": "make teardown *", "effect": "deny" },
+    { "action": "shell", "resource": "make teardown", "effect": "deny" },
+    { "action": "shell", "resource": "tools/scripts/teardown.sh *", "effect": "deny" },
+    { "action": "shell", "resource": "tools/scripts/teardown.sh", "effect": "deny" },
+    { "action": "shell", "resource": "*teardown.sh*", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish *", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish", "effect": "deny" },
+    { "action": "shell", "resource": "dotnet nuget push *", "effect": "deny" },
+    { "action": "shell", "resource": "cargo publish *", "effect": "deny" },
+    { "action": "shell", "resource": "cargo publish", "effect": "deny" },
+    { "action": "shell", "resource": "crontab *", "effect": "deny" },
+    { "action": "shell", "resource": "systemctl *", "effect": "deny" }
+  ],
+
+  "agents": {
+    "build": {
+      "model": "@@MODEL_BUILD@@",
+      "permissions": [
+        { "action": "shell", "resource": "git add *", "effect": "allow" },
+        { "action": "shell", "resource": "git commit *", "effect": "allow" },
+        { "action": "shell", "resource": "git commit *--amend*", "effect": "ask" },
+        { "action": "shell", "resource": "mkdir *", "effect": "allow" },
+        { "action": "shell", "resource": "touch *", "effect": "allow" }
+      ]
+    },
+    "plan": {
+      "model": "@@MODEL_FAST@@",
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git branch", "effect": "allow" },
+        { "action": "shell", "resource": "git branch --list *", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -v", "effect": "allow" },
+        { "action": "shell", "resource": "git branch -vv", "effect": "allow" },
+        { "action": "shell", "resource": "git remote -v", "effect": "allow" },
+        { "action": "external_directory", "resource": "~/.opencode/plan/*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "~/.opencode/plan/*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "explore": {
+      "model": "@@MODEL_FAST@@",
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "general": {
+      "model": "@@MODEL_FAST@@"
+    },
+    "title": {
+      "model": "@@MODEL_FAST@@",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "summary": {
+      "model": "@@MODEL_FAST@@",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "compaction": {
+      "model": "@@MODEL_FAST@@"
+    },
+    "orchestrator": {
+      "model": "@@MODEL_ORCHESTRATOR@@"
+    },
+    "architect": {
+      "model": "@@MODEL_ARCHITECT@@"
+    },
+    "implementer": {
+      "model": "@@MODEL_IMPLEMENTER@@"
+    },
+    "tester": {
+      "model": "@@MODEL_TESTER@@"
+    },
+    "reviewer": {
+      "model": "@@MODEL_REVIEWER@@"
+    }
+  },
+
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      }
+    }
+  }
+}
