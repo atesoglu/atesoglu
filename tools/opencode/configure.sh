@@ -13,7 +13,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && p
 PAYLOAD_DIR="$SCRIPT_DIR/payload"
 TEMPLATE="$PAYLOAD_DIR/opencode.jsonc.tmpl"
 MODELS_FILE="${ATESOGLU_OPENCODE_MODELS:-$SCRIPT_DIR/models.env}"
-REQUIREMENTS_FILE="$SCRIPT_DIR/requirements.tsv"
+PROVISION_DIR="$(cd -- "$SCRIPT_DIR/../provision" && pwd -P)"
+REQUIREMENTS_FILE="$PROVISION_DIR/requirements.tsv"
 PERMISSIONS_CHECK="$SCRIPT_DIR/lib/assert-permissions.jq"
 POLICIES_CHECK="$SCRIPT_DIR/lib/assert-policies.jq"
 
@@ -21,8 +22,8 @@ POLICIES_CHECK="$SCRIPT_DIR/lib/assert-policies.jq"
 source "$SCRIPT_DIR/lib/common.sh"
 # shellcheck source=lib/models.sh
 source "$SCRIPT_DIR/lib/models.sh"
-# shellcheck source=lib/requirements.sh
-source "$SCRIPT_DIR/lib/requirements.sh"
+# shellcheck source=../provision/lib/requirements.sh
+source "$PROVISION_DIR/lib/requirements.sh"
 
 MODE="apply"
 YES=0
@@ -621,7 +622,7 @@ do_check() {
     done
 
     for rel in "${MANIFEST_PATHS[@]}"; do
-        if ! printf '%s\n' "${ENTRY_RELS[@]}" | grep -Fxq -- "$rel"; then
+        if ! grep -Fxq -- "$rel" < <(printf '%s\n' "${ENTRY_RELS[@]}"); then
             report_drift "$rel" "stale managed file; re-run configure.sh to remove it"
         fi
     done
@@ -712,7 +713,7 @@ plan_apply() {
     done
 
     for rel in "${MANIFEST_PATHS[@]}"; do
-        if printf '%s\n' "${ENTRY_RELS[@]}" | grep -Fxq -- "$rel"; then
+        if grep -Fxq -- "$rel" < <(printf '%s\n' "${ENTRY_RELS[@]}"); then
             continue
         fi
         dest="$CONFIG_DIR/$rel"

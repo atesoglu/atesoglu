@@ -1,8 +1,9 @@
 # Entry points for the whole atesoglu toolkit. Run `make` for the list.
 
 .DEFAULT_GOAL := help
-DIR ?= .
-STRIP ?= SANET.ST
+RENAME_DIR ?= .
+RENAME_STRIP ?= SANET.ST
+RENAME_DRY_RUN ?=
 
 .PHONY: help
 help: ## Show this help
@@ -65,8 +66,8 @@ clean-dotnet: ## Delete bin/ and obj/ directories in .NET projects
 	tools/scripts/files/clean-dotnet.sh
 
 .PHONY: rename-files
-rename-files: ## Tidy filenames in DIR (default: .), stripping STRIP prefixes
-	cd tools/go && go run ./cmd/rename -strip "$(STRIP)" "$(abspath $(DIR))"
+rename-files: ## Tidy filenames in RENAME_DIR (RENAME_DRY_RUN=1 previews)
+	go -C tools/go run ./cmd/rename $(if $(RENAME_STRIP),-strip '$(RENAME_STRIP)') $(if $(RENAME_DRY_RUN),-n) '$(abspath $(RENAME_DIR))'
 
 # OpenCode harness
 .PHONY: opencode-configure
@@ -84,6 +85,35 @@ opencode-doctor: ## Report OpenCode dependencies, models, permissions, and MCP
 .PHONY: opencode-test
 opencode-test: ## Run the isolated OpenCode harness smoke tests
 	tools/opencode/tests/smoke.sh
+
+# Provisioning
+.PHONY: setup
+setup: provision-apply ## Provision this machine (alias for provision-apply)
+
+.PHONY: provision-check
+provision-check: ## Check the provisioned environment (read-only)
+	tools/provision/provision.sh --check
+
+.PHONY: provision-apply
+provision-apply: ## Install/update the environment, PATH, and OpenCode config
+	tools/provision/provision.sh --apply
+
+.PHONY: provision-dry-run
+provision-dry-run: ## Print the resolved provisioning plan without changing anything
+	tools/provision/provision.sh --apply --dry-run
+
+.PHONY: provision-test
+provision-test: ## Run the isolated provisioning tests
+	tools/provision/tests/provision.sh
+
+# Verification
+.PHONY: verify
+verify: ## Run the configuration, provisioning, and test checks sequentially
+	$(MAKE) opencode-check
+	$(MAKE) opencode-test
+	$(MAKE) tools-test
+	$(MAKE) provision-check
+	$(MAKE) lint
 
 # Linting
 .PHONY: lint

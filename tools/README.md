@@ -1,6 +1,7 @@
 # Tools
 
-Developer tooling: Go CLI utilities, a Podman-first container stack, and Bash scripts.
+Developer tooling: machine provisioning, Go CLI utilities, a Podman-first
+container stack, Bash scripts, and the OpenCode harness.
 
 ## Structure
 
@@ -8,6 +9,8 @@ Developer tooling: Go CLI utilities, a Podman-first container stack, and Bash sc
 tools/
 ├── containers/ # Podman stack definitions + optional Compose files
 ├── go/         # Go multi-binary CLI module
+├── opencode/   # Config-only OpenCode harness
+├── provision/  # Fedora-first machine provisioning
 └── scripts/    # Bash utilities, grouped by domain
     ├── files/  # Filesystem cleanup
     ├── repos/  # Repository inventory and pulls
@@ -17,8 +20,9 @@ tools/
 ## Quick Start
 
 ```bash
-# One-time setup: install the Go tools and register their PATH entries
-tools/scripts/register.sh
+# One-time setup: install packages and toolchains, register PATH,
+# then apply the OpenCode config
+make setup
 
 # Start container stack
 make up
@@ -27,9 +31,11 @@ make up
 make
 ```
 
-`register.sh` updates `~/.bashrc` (or `~/.zshrc`) so new shells find
-`tools/scripts/{stack,repos,files}` and the installed Go binaries. Run
-`source ~/.bashrc` in the current shell to pick up the change.
+`make setup` runs [`provision/provision.sh --apply`](provision/README.md). It
+installs the selected dependency groups, the repository Go CLIs, updates the
+managed `PATH` block in `~/.bashrc`, and finishes by running
+`tools/opencode/configure.sh`. Run `source ~/.bashrc` in the current shell to
+pick up the change. `make provision-check` is the read-only report.
 
 ## Go CLI (`tools/go/`)
 
@@ -38,9 +44,8 @@ make
 | `commits` | Fills a date range with empty backdated commits |
 | `rename` | Tidies filenames: strips configured prefixes, underscores to spaces |
 
-The quickest way to set up the CLIs is `tools/scripts/register.sh`, which runs
-`make install` and adds the Go binary directory to PATH. To install without
-touching your shell startup file:
+Provisioning installs the CLIs with `GOBIN` set to the Go binary directory and
+puts that directory on the managed `PATH`. To install them directly:
 
 ```bash
 make -C tools/go install
@@ -91,8 +96,8 @@ and the Azure DevOps walkthrough.
 | `repos/` | `git-over-here`, `list-all-repos` | Repository inventory and fast-forward pulls |
 | `files/` | `clean-dotnet` | Filesystem cleanup |
 
-`register.sh` installs the Go tools and adds the three script directories to
-PATH; run it once per machine.
+Provisioning adds `stack/`, `repos/`, and `files/` to the managed `PATH` block.
+`lib/` is sourced, not executed, and is deliberately not registered.
 
 ## Related Areas
 

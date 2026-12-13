@@ -8,18 +8,20 @@ so they work from any directory.
 
 ```text
 tools/scripts/
-├── register.sh   # install the Go tools and add the dirs below to PATH
 ├── lib/          # sourced helpers: common.sh, env.sh, stack.sh, compose.sh
 ├── stack/        # local container stack
 ├── repos/        # repository inventory and pulls
 └── files/        # filesystem cleanup
 ```
 
+Machine setup is owned by [`tools/provision/`](../provision/README.md). It
+installs the dependencies and adds `stack/`, `repos/`, and `files/` to the
+managed `PATH` block; `lib/` is sourced, not registered.
+
 ## Index
 
 | Script | Purpose |
 |--------|---------|
-| `register.sh` | Install the Go tools and register `stack/`, `repos/`, and `files/` on PATH |
 | **`stack/`** | |
 | `start.sh` | Seed `.env`, create the network and volumes, start containers, wait for health, configure Kibana |
 | `stop.sh` | Remove containers and network; keeps all volumes |

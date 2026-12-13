@@ -6,8 +6,9 @@ from provisioning on purpose:
 - `configure.sh` writes only OpenCode config, agents, commands, skills,
   `AGENTS.md`, and the MCP entry. It does not install packages, edit `PATH` or
   shell startup files, or perform authentication.
-- `provision.sh` is future work. It will own OS packages, OpenCode and toolchain
-  installation, `PATH`, and auth. It will read `requirements.tsv`.
+- [`../provision/provision.sh`](../provision/provision.sh) owns OS packages,
+  OpenCode and toolchain installation, `PATH`, and auth. Both it and
+  `configure.sh --doctor` read `../provision/requirements.tsv`.
 
 Model routing is profile-driven. `free-tier` is the default and uses free
 OpenCode models. `claude` is a scaffold for paid Anthropic models. The active
@@ -102,8 +103,10 @@ rollback; replaced files are also backed up under the state directory.
 
 `--doctor` checks role models and the rendered provider policy against the active
 profile, and reports models.dev variants and costs when `curl` and network access
-are available. Free-only profiles fail on nonzero cost; paid profiles report the
-list price. Unknown cost data warns instead of failing.
+are available. It also reads the shared provisioning contract at
+`../provision/requirements.tsv` for the dependency report. Free-only profiles
+fail on nonzero cost; paid profiles report the list price. Unknown cost data
+warns instead of failing.
 `tests/model-variants.sh [--profile NAME]` is the developer check for the same
 clean-catalog data.
 
@@ -133,7 +136,6 @@ touched. Do not hand-edit installed files; change `payload/` and re-apply.
 ```text
 tools/opencode/
 ├── configure.sh
-├── requirements.tsv
 ├── models.env
 ├── lib/
 ├── payload/

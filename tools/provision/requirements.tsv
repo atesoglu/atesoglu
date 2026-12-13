@@ -1,0 +1,28 @@
+# command	required	min_version	purpose	group	source	spec
+opencode	yes	2.5.1	harness	core	opencode	latest
+git	yes	any	repository operations	core	dnf	git
+jq	yes	any	JSON output and manifest checks	core	dnf	jq
+curl	yes	any	downloads and online doctor checks	core	dnf	curl
+make	yes	any	repository workflows	core	dnf	make
+tar	yes	any	archive extraction	core	dnf	tar
+gzip	yes	any	archive extraction	core	dnf	gzip
+xz	yes	any	tarball extraction	core	dnf	xz
+shellcheck	yes	any	shell lint	core	dnf	ShellCheck
+shfmt	yes	any	shell formatting	core	go-install	mvdan.cc/sh/v3/cmd/shfmt@latest
+go	yes	any	Go toolchain and repository CLIs	core,go	tarball	latest
+gofmt	yes	any	Go formatting	core,go	provided	go
+gh	no	any	GitHub workflows	workflow	dnf	gh
+az	no	any	Azure workflows	azure,repos	dnf	azure-cli
+code	no	any	VS Code editor	editor	microsoft	code
+prettier	no	any	Markdown/JSON formatting	markdown	npm	prettier
+markdownlint-cli2	no	any	Markdown lint	markdown	npm	markdownlint-cli2
+clang	no	any	C/C++ compiler	cpp	dnf	clang
+clang-format	no	any	C/C++ formatting	cpp	dnf	clang-tools-extra
+clang-tidy	no	any	C/C++ diagnostics	cpp	dnf	clang-tools-extra
+dotnet	no	any	.NET toolchain	dotnet	dotnet-install	lts
+node	no	any	TypeScript tooling	node,markdown	tarball	lts
+npm	no	any	Node package manager	node,markdown	provided	node
+cargo	no	any	Rust toolchain	rust	rustup	stable
+rustfmt	no	any	Rust formatting	rust	provided	rustup
+podman	no	any	container stack	stack	dnf	podman
+python3	no	any	Azure DevOps repository URL encoding	repos	dnf	python3

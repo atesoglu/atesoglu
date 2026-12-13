@@ -36,10 +36,11 @@ Run `make` (or `make help`) for the list.
 
 `make tools-install` from the repo root does the same thing, via the root [Makefile](../../Makefile).
 
-For one-time setup, run [`../scripts/register.sh`](../scripts/register.sh). It
-runs `make install` and adds the Go binary directory plus
-`tools/scripts/{stack,repos,files}` to your shell startup file. Otherwise, add
-the install directory to `PATH` yourself.
+For one-time setup, run [`../provision/provision.sh`](../provision/provision.sh)
+with `--apply`. It installs these CLIs into the Go binary directory and adds
+that directory plus `tools/scripts/{stack,repos,files}` to the managed `PATH`
+block. Alternatively, run `make install` and add the install directory to
+`PATH` yourself.
 
 The Makefile passes `-X main.version=$(git describe --tags --always --dirty)` in
 `LDFLAGS`. Tools that declare a `version` variable can expose it; the current

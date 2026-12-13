@@ -21,6 +21,9 @@ jobs:
       - name: ShellCheck
         run: git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
 
+      - name: Provisioning tests
+        run: tools/provision/tests/provision.sh
+
       - name: Executable bits
         run: |
           fail=0

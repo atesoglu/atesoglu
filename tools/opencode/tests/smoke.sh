@@ -238,7 +238,7 @@ static_checks() {
 }
 
 test_help() {
-    if "$CONFIGURE" --help | grep -q 'Usage:'; then
+    if grep -q 'Usage:' < <("$CONFIGURE" --help); then
         pass "--help"
     else
         fail "--help"
@@ -386,7 +386,7 @@ test_foreign_conflict() {
     fi
     assert_absent "$config/opencode.json" "force removes opencode.json"
     assert_file "$config/opencode.jsonc" "force installs opencode.jsonc"
-    if find "$state/backups" -type f -name 'opencode.json' -print -quit 2>/dev/null | grep -q .; then
+    if grep -q . < <(find "$state/backups" -type f -name 'opencode.json' -print -quit 2>/dev/null); then
         pass "force backs up opencode.json"
     else
         fail "force backs up opencode.json"
