@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Replayable OpenCode configuration installer.
 #
 # This script owns config, agents, commands, skills, AGENTS.md, and the MCP
@@ -9,7 +10,6 @@ set -Eeuo pipefail
 IFS=$'\n\t'
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
-REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 PAYLOAD_DIR="$SCRIPT_DIR/payload"
 TEMPLATE="$PAYLOAD_DIR/opencode.jsonc.tmpl"
 MODELS_FILE="${ATESOGLU_OPENCODE_MODELS:-$SCRIPT_DIR/models.env}"

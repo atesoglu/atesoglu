@@ -260,6 +260,8 @@ resolve_all_models() {
     else
         MODEL_VISION=""
     fi
+    # MODEL_ROOT is substituted into the config template by configure.sh.
+    # shellcheck disable=SC2034
     MODEL_ROOT="$(model_base_of "$MODEL_BUILD")"
 }
 

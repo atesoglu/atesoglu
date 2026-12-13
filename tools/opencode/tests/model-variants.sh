@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Developer check for a model profile.
 #
 # Verifies every configured candidate against:
@@ -65,6 +66,8 @@ main() {
     require_cmd jq
 
     if [[ -n "$PROFILE_OVERRIDE" ]]; then
+        # Read by models.env when it computes PROFILE.
+        # shellcheck disable=SC2034
         OPENCODE_PROFILE="$PROFILE_OVERRIDE"
     fi
 

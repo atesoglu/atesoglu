@@ -212,6 +212,8 @@ confirm_apply() {
         return 0
     fi
     if [[ ! -t 0 ]]; then
+        # CONFIG_DIR is set by configure.sh before this function runs.
+        # shellcheck disable=SC2153
         fail "Refusing to modify $CONFIG_DIR without --yes in a non-interactive shell."
     fi
     printf '%sApply the managed OpenCode configuration to %s? [y/N] %s' "$C_BOLD" "$CONFIG_DIR" "$C_RESET"

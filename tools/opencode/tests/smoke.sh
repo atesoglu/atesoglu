@@ -9,7 +9,6 @@ IFS=$'\n\t'
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 OPENCODE_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-REPO_ROOT="$(cd -- "$OPENCODE_DIR/../.." && pwd)"
 CONFIGURE="$OPENCODE_DIR/configure.sh"
 PAYLOAD="$OPENCODE_DIR/payload"
 PERMISSIONS_CHECK="$OPENCODE_DIR/lib/assert-permissions.jq"
