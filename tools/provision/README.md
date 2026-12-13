@@ -25,7 +25,69 @@ It is config-only and is invoked last by `provision.sh --apply`.
   Go and Node keep versioned directories behind a `current` symlink so a
   failed upgrade can be rolled back.
 
+## Fresh machine
+
+`provision.sh` lives in this repository and is not a standalone installer.
+On a new Fedora installation:
+
+1. Install Git if it is missing. Fedora Workstation normally includes it;
+   minimal installs may not.
+
+   ```bash
+   sudo dnf install -y git
+   ```
+
+2. Clone the repository. HTTPS avoids needing an SSH key before provisioning.
+
+   ```bash
+   git clone https://github.com/atesoglu/atesoglu.git
+   cd atesoglu
+   ```
+
+3. Review the plan, then apply it. `--apply` needs a normal terminal because
+   it runs `sudo -v`; OpenCode agents deny `sudo`.
+
+   ```bash
+   tools/provision/provision.sh --apply --dry-run
+   tools/provision/provision.sh --apply
+   ```
+
+4. Load the managed `PATH` block in the current shell:
+
+   ```bash
+   source ~/.bashrc
+   ```
+
+5. Verify the result:
+
+   ```bash
+   make verify
+   make opencode-doctor
+   ```
+
+Preconditions:
+
+- A traditional dnf-based Fedora release. Silverblue and other ostree images
+  need package layering instead of `dnf install`.
+- An account allowed to use `sudo`, typically one in the `wheel` group.
+- Network access to Fedora repositories, GitHub releases, and the language
+  toolchain download sites.
+- Bash as the login shell. `zsh` and `fish` users receive manual `PATH`
+  instructions.
+
+`--apply` installs and configures software; it does not authenticate anything.
+Run `tools/provision/provision.sh --auth all` afterwards, or choose `gh`, `az`,
+or `opencode`, to complete the interactive logins. VS Code extensions,
+settings, and sign-in remain manual.
+
+Versions follow upstream channels rather than pins: Go and Rust track the
+latest stable, Node.js and .NET track LTS, and OpenCode upgrades on every
+apply. A machine provisioned later can therefore have newer versions than an
+older one. The versions actually installed are recorded in the state file.
+
 ## Quick start
+
+From an existing checkout:
 
 ```bash
 # Read-only report; exits nonzero if a selected dependency is missing
