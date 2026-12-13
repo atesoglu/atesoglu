@@ -29,8 +29,8 @@ export REDIS_VOLUME="dev-resources_redis_data"
 export ELASTICSEARCH_VOLUME="dev-resources_elasticsearch-data"
 
 require_podman() {
-    command -v podman >/dev/null 2>&1 \
-        || die "podman is not installed or not on PATH.
+    command -v podman >/dev/null 2>&1 ||
+        die "podman is not installed or not on PATH.
    The default stack path uses 'podman run'. For Docker, use the optional
    Compose files in tools/containers/."
 }
@@ -40,8 +40,8 @@ require_podman() {
 resolve_container_runtime() {
     if [ -n "${CONTAINER_RUNTIME:-}" ]; then
         case "$CONTAINER_RUNTIME" in
-            podman|docker) CONTAINER=("$CONTAINER_RUNTIME") ;;
-            *) die "CONTAINER_RUNTIME must be 'podman' or 'docker'." ;;
+        podman | docker) CONTAINER=("$CONTAINER_RUNTIME") ;;
+        *) die "CONTAINER_RUNTIME must be 'podman' or 'docker'." ;;
         esac
         return
     fi
@@ -126,16 +126,16 @@ wait_for_healthy() {
 
         health="$(podman inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$name" 2>/dev/null || true)"
         case "$health" in
-            healthy) return 0 ;;
-            none)
-                if [ "$state" = "running" ]; then
-                    return 0
-                fi
-                ;;
-            unhealthy)
-                podman logs --tail 40 "$name" >&2 || true
-                die "$name became unhealthy."
-                ;;
+        healthy) return 0 ;;
+        none)
+            if [ "$state" = "running" ]; then
+                return 0
+            fi
+            ;;
+        unhealthy)
+            podman logs --tail 40 "$name" >&2 || true
+            die "$name became unhealthy."
+            ;;
         esac
 
         sleep 2

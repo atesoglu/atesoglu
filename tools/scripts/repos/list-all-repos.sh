@@ -69,5 +69,5 @@ while IFS= read -r project; do
         encoded_repository="$(encode_segment "$repository")"
         printf 'git clone %s/%s/%s\n' \
             "$SSH_PREFIX" "$encoded_project" "$encoded_repository"
-    done <<< "$repositories"
-done <<< "$projects"
+    done <<<"$repositories"
+done <<<"$projects"

@@ -8,8 +8,10 @@ for _ in $(seq 1 60); do
     curl -fsS "${KIBANA_URL}/api/status" >/dev/null 2>&1 && break
     sleep 2
 done
-curl -fsS "${KIBANA_URL}/api/status" >/dev/null 2>&1 \
-    || { echo "❌ Kibana did not become ready in time." >&2; exit 1; }
+curl -fsS "${KIBANA_URL}/api/status" >/dev/null 2>&1 ||
+    {
+        echo "❌ Kibana did not become ready in time." >&2; exit 1
+    }
 
 # allowNoIndex: the .NET Serilog sink creates local-logs-* later, and this 400s without it.
 curl --fail-with-body -sS -X POST "${KIBANA_URL}/api/data_views/data_view" \
