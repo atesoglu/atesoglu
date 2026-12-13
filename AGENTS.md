@@ -3,7 +3,7 @@
 ## Repo map
 
 - `tools/go` — Go CLI tools and tests.
-- `tools/scripts` — Podman-first developer scripts.
+- `tools/scripts` — Podman-first developer scripts (`stack/`, `repos/`, `files/`).
 - `tools/containers` — container and Compose definitions.
 - `knowledge-base` — reference material.
 - `prompts` — reusable prompts that may become commands or skills.
@@ -31,7 +31,7 @@
 
 ## Boundaries
 
-- `make down` and `tools/scripts/teardown.sh` are hard-denied in OpenCode. Ask the user to run them outside the agent if needed.
+- `make down` and `tools/scripts/stack/teardown.sh` are hard-denied in OpenCode. Ask the user to run them outside the agent if needed.
 - Do not commit `.env` files or generated credentials.
 - Do not switch to a paid model profile without explicit approval.
 - Do not rewrite history or mass-rename files.

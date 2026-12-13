@@ -35,7 +35,7 @@ jobs:
           exit "$fail"
 
       - name: Optional Compose config
-        run: tools/scripts/config.sh
+        run: tools/scripts/stack/config.sh
 
       - name: Line endings
         run: |

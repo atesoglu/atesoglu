@@ -34,11 +34,12 @@ Run `make` (or `make help`) for the list.
 | `make clean` | Remove `bin/` |
 | `make all` | tidy, fmt-check, vet, test, build |
 
-`make install` from the repo root does the same thing, via the root [Makefile](../../Makefile).
+`make tools-install` from the repo root does the same thing, via the root [Makefile](../../Makefile).
 
 For one-time setup, run [`../scripts/register.sh`](../scripts/register.sh). It
-runs `make install` and adds the Go binary directory plus `tools/scripts` to your
-shell startup file. Otherwise, add the install directory to `PATH` yourself.
+runs `make install` and adds the Go binary directory plus
+`tools/scripts/{stack,repos,files}` to your shell startup file. Otherwise, add
+the install directory to `PATH` yourself.
 
 The Makefile passes `-X main.version=$(git describe --tags --always --dirty)` in
 `LDFLAGS`. Tools that declare a `version` variable can expose it; the current
@@ -62,4 +63,12 @@ GOOS=linux GOARCH=amd64 go build -o bin/mytool-linux-amd64 ./cmd/mytool
 | Tool | Description |
 |------|-------------|
 | `commits` | Backfills a Git repository with empty commits over a date range |
-| `rename` | Bulk file renaming utility (placeholder) |
+| `rename` | Tidies filenames in a directory: strips prefixes, underscores to spaces |
+
+`rename` previews with `-dry-run` and only rewrites regular files directly
+inside the target directory:
+
+```bash
+rename -dry-run -strip SANET.ST ~/Documents
+rename -strip SANET.ST ~/Documents
+```

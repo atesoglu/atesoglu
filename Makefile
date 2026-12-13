@@ -1,6 +1,8 @@
 # Entry points for the whole atesoglu toolkit. Run `make` for the list.
 
 .DEFAULT_GOAL := help
+DIR ?= .
+STRIP ?= SANET.ST
 
 .PHONY: help
 help: ## Show this help
@@ -27,44 +29,44 @@ tools-lint: ## Run Go linters (fmt, vet)
 # Container stack (database + observability)
 .PHONY: up
 up: ## Start the Podman stack and wait for health
-	tools/scripts/start.sh
+	tools/scripts/stack/start.sh
 
 .PHONY: stop
 stop: ## Remove containers and network but keep all volumes
-	tools/scripts/stop.sh
+	tools/scripts/stack/stop.sh
 
 .PHONY: down
 down: ## Stop the stack and DELETE all volumes
-	tools/scripts/teardown.sh
+	tools/scripts/stack/teardown.sh
 
 .PHONY: status
 status: ## Show Podman container state, health, and ports
-	tools/scripts/status.sh
+	tools/scripts/stack/status.sh
 
 .PHONY: logs
 logs: ## Follow container logs
-	tools/scripts/logs.sh
+	tools/scripts/stack/logs.sh
 
 .PHONY: psql
 psql: ## Open a psql shell on the Postgres container
-	tools/scripts/psql.sh
+	tools/scripts/stack/psql.sh
 
 .PHONY: backup
 backup: ## Dump the database into backups/
-	tools/scripts/backup.sh
+	tools/scripts/stack/backup.sh
 
 .PHONY: restore
 restore: ## Restore a database dump
-	tools/scripts/restore.sh
+	tools/scripts/stack/restore.sh
 
 # Scripts
 .PHONY: clean-dotnet
 clean-dotnet: ## Delete bin/ and obj/ directories in .NET projects
-	tools/scripts/clean-dotnet.sh
+	tools/scripts/files/clean-dotnet.sh
 
 .PHONY: rename-files
-rename-files: ## Tidy filenames (strip prefixes, underscores to spaces)
-	tools/scripts/renamer.sh
+rename-files: ## Tidy filenames in DIR (default: .), stripping STRIP prefixes
+	cd tools/go && go run ./cmd/rename -strip "$(STRIP)" "$(abspath $(DIR))"
 
 # OpenCode harness
 .PHONY: opencode-configure
@@ -94,7 +96,7 @@ shell-lint: ## Syntax-check and ShellCheck every script
 
 .PHONY: compose-config
 compose-config: ## Validate optional Compose files (needs Compose v2)
-	tools/scripts/config.sh
+	tools/scripts/stack/config.sh
 
 # Clean
 .PHONY: clean

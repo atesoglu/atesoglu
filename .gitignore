@@ -4,7 +4,7 @@
 .env.*
 !.env-sample
 
-# Postgres dumps written by tools/scripts/backup.sh
+# Postgres dumps written by tools/scripts/stack/backup.sh
 backups/
 
 # Containers / Compose ---------------------------------------------------------

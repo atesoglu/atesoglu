@@ -7,11 +7,11 @@ set -uo pipefail
 usage() {
     cat <<'USAGE'
 Usage:
-  ./list-all-repos.sh ORGANIZATION
+  tools/scripts/repos/list-all-repos.sh ORGANIZATION
 
 Example:
-  ./list-all-repos.sh my-organization
-  ./list-all-repos.sh my-organization > clone-commands.txt
+  tools/scripts/repos/list-all-repos.sh my-organization
+  tools/scripts/repos/list-all-repos.sh my-organization > clone-commands.txt
 USAGE
 }
 

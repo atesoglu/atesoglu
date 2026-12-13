@@ -7,18 +7,19 @@
 # for people who explicitly want to use the Compose files. The default path
 # does not need Compose, a Compose package, or the Podman API socket.
 
+# shellcheck source-path=SCRIPTDIR
+_LIB_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)"
+# shellcheck source=common.sh
+source "$_LIB_DIR/common.sh"
+unset _LIB_DIR
+
 # shellcheck disable=SC2034  # consumed by the scripts that source this file
 COMPOSE_ARGS=(
-    -f tools/containers/compose.observability.yaml
-    -f tools/containers/compose.database.yaml
-    --project-directory tools/containers
+    -f "$REPO_ROOT/tools/containers/compose.observability.yaml"
+    -f "$REPO_ROOT/tools/containers/compose.database.yaml"
+    --project-directory "$REPO_ROOT/tools/containers"
     -p dev-resources
 )
-
-die() {
-    printf '❌ %s\n' "$1" >&2
-    exit 1
-}
 
 # Points the Compose front-end at the rootless Podman API socket when available.
 # An explicit DOCKER_HOST wins, which keeps the Docker-on-Windows path working.
@@ -67,5 +68,5 @@ resolve_compose() {
 }
 
 compose() {
-    "${COMPOSE[@]}" "${COMPOSE_ARGS[@]}" --env-file "${COMPOSE_ENV_FILE:-.env}" "$@"
+    "${COMPOSE[@]}" "${COMPOSE_ARGS[@]}" --env-file "${COMPOSE_ENV_FILE:-$REPO_ROOT/.env}" "$@"
 }

@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$(readlink -f "$0")")/../.."
-# shellcheck source=tools/scripts/lib/env.sh
-source tools/scripts/lib/env.sh
-# shellcheck source=tools/scripts/lib/stack.sh
-source tools/scripts/lib/stack.sh
+SCRIPT_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)"
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=../lib/env.sh
+source "$SCRIPT_DIR/../lib/env.sh"
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=../lib/stack.sh
+source "$SCRIPT_DIR/../lib/stack.sh"
 
 # Image tags mirror tools/containers/compose.*.yaml. Dependabot updates the
 # Compose files, so mirror any image bump here as well.
 
 require_podman
 
-if [ ! -f .env ]; then
+if [ ! -f "$REPO_ROOT/.env" ]; then
     echo "📋 .env not found. Creating it from .env-sample..."
-    cp .env-sample .env
+    cp "$REPO_ROOT/.env-sample" "$REPO_ROOT/.env"
 else
     echo "✅ Existing .env detected. Keeping current configuration."
 fi
@@ -117,6 +119,6 @@ start_container "$KIBANA_CONTAINER" \
 wait_for_healthy "$KIBANA_CONTAINER" 180
 
 echo "⚙️  Configuring the Kibana data view..."
-tools/containers/observability/kibana-setup.sh
+"$REPO_ROOT/tools/containers/observability/kibana-setup.sh"
 
 echo "✅ All services are up."

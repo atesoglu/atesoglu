@@ -51,7 +51,7 @@ socket, or `systemctl --user`. No Compose package is required.
 To follow only selected services:
 
 ```bash
-tools/scripts/logs.sh postgres kibana
+tools/scripts/stack/logs.sh postgres kibana
 ```
 
 `make stop` removes the containers and network but keeps the volumes, so
@@ -83,7 +83,7 @@ The PostgreSQL init mount uses `:ro,Z` for SELinux hosts; `Z` is a no-op on
 platforms without SELinux. Memory limits are applied with `--memory` in the
 pure-Podman path and `mem_limit` in the Compose files.
 
-Image tags live in both `tools/scripts/start.sh` and the Compose files.
+Image tags live in both `tools/scripts/stack/start.sh` and the Compose files.
 Dependabot updates the Compose files, so mirror any version bump in
 `start.sh` as well.
 

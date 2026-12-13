@@ -8,7 +8,10 @@ Developer tooling: Go CLI utilities, a Podman-first container stack, and Bash sc
 tools/
 ├── containers/ # Podman stack definitions + optional Compose files
 ├── go/         # Go multi-binary CLI module
-└── scripts/    # Bash utilities for stack ops and file tasks
+└── scripts/    # Bash utilities, grouped by domain
+    ├── files/  # Filesystem cleanup
+    ├── repos/  # Repository inventory and pulls
+    └── stack/  # Local container stack
 ```
 
 ## Quick Start
@@ -25,15 +28,15 @@ make
 ```
 
 `register.sh` updates `~/.bashrc` (or `~/.zshrc`) so new shells find
-`tools/scripts` and the installed Go binaries. Run `source ~/.bashrc` in the
-current shell to pick up the change.
+`tools/scripts/{stack,repos,files}` and the installed Go binaries. Run
+`source ~/.bashrc` in the current shell to pick up the change.
 
 ## Go CLI (`tools/go/`)
 
 | Utility | Description |
 |---------|-------------|
 | `commits` | Fills a date range with empty backdated commits |
-| `rename` | Bulk file renaming (placeholder) |
+| `rename` | Tidies filenames: strips configured prefixes, underscores to spaces |
 
 The quickest way to set up the CLIs is `tools/scripts/register.sh`, which runs
 `make install` and adds the Go binary directory to PATH. To install without
@@ -77,26 +80,19 @@ The optional Compose files can be validated with `make compose-config` when a Co
 
 ## Scripts (`tools/scripts/`)
 
-Bash utilities for the container stack and file operations. Stack scripts use `set -euo pipefail` and resolve the repo root themselves; standalone utilities document their own path assumptions.
+Bash utilities grouped by domain. The stack helpers resolve the repository
+root themselves, so they work from any directory. See
+[tools/scripts/README.md](scripts/README.md) for the full index, conventions,
+and the Azure DevOps walkthrough.
 
-| Script | Purpose |
-|--------|---------|
-| `register.sh` | Install the Go tools and register tool directories on PATH |
-| `start.sh` | Seed .env, start the Podman stack, wait for health, configure Kibana |
-| `stop.sh` | Remove containers and network; keeps volumes |
-| `teardown.sh` | Stop stack — **deletes all volumes** |
-| `status.sh` | Show Podman container state, health, and ports |
-| `logs.sh` | Follow logs (optionally filter by service) |
-| `psql.sh` | Interactive `psql` in Postgres container |
-| `backup.sh` | `pg_dump -Fc` into git-ignored `backups/` |
-| `restore.sh` | Restore a dump; drops existing objects |
-| `config.sh` | Validate the optional Compose files against `.env-sample` |
-| `git-over-here.sh` | Fast-forward pull every Git repository in the current directory |
-| `list-all-repos.sh` | Print Azure DevOps clone commands; see [usage](scripts/list-all-repos.md) |
-| `clean-dotnet.sh` | Delete `bin/` and `obj/` beside `*.*proj` files |
-| `renamer.sh` | Tidy filenames: strip prefixes, underscores to spaces |
+| Directory | Scripts | Purpose |
+|-----------|---------|---------|
+| `stack/` | `start`, `stop`, `teardown`, `status`, `logs`, `psql`, `backup`, `restore`, `config` | Local container stack |
+| `repos/` | `git-over-here`, `list-all-repos` | Repository inventory and fast-forward pulls |
+| `files/` | `clean-dotnet` | Filesystem cleanup |
 
-See [tools/scripts/](scripts/) for the scripts.
+`register.sh` installs the Go tools and adds the three script directories to
+PATH; run it once per machine.
 
 ## Related Areas
 

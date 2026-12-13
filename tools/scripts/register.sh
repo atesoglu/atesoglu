@@ -8,8 +8,9 @@ usage() {
     cat <<'USAGE'
 Usage: tools/scripts/register.sh [--rc FILE]
 
-Adds tools/scripts and the Go binary directory to PATH in a shell startup
-file, then runs "make install" for the Go tools under tools/go/cmd.
+Adds tools/scripts/{stack,repos,files} and the Go binary directory to PATH
+in a shell startup file, then runs "make install" for the Go tools under
+tools/go/cmd.
 
 Options:
   --rc FILE   Startup file to update (default: ~/.bashrc, or ~/.zshrc for zsh).
@@ -47,7 +48,7 @@ while [ $# -gt 0 ]; do
 done
 
 repo_root="$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/../.." && pwd -P)"
-scripts_dir="$repo_root/tools/scripts"
+scripts_root="$repo_root/tools/scripts"
 go_dir="$repo_root/tools/go"
 
 command -v go >/dev/null 2>&1 || die "Go is not installed or not on PATH."
@@ -56,7 +57,7 @@ command -v make >/dev/null 2>&1 || die "make is not installed or not on PATH."
 if [ -z "$rc_file" ]; then
     case "${SHELL:-}" in
         */zsh) rc_file="$HOME/.zshrc" ;;
-        */fish) die "fish is not supported; add $scripts_dir and the Go bin directory to PATH manually." ;;
+        */fish) die "fish is not supported; add the directories under $scripts_root and the Go bin directory to PATH manually." ;;
         *) rc_file="$HOME/.bashrc" ;;
     esac
 fi
@@ -101,12 +102,14 @@ fi
 
 {
     printf '%s\n' "$begin_marker"
-    # "$PATH" is escaped so it is written literally and expands when sourced.
-    printf 'export PATH=%q:"%s"\n' "$scripts_dir" "\$PATH"
+    for script_dir in "$scripts_root/stack" "$scripts_root/repos" "$scripts_root/files"; do
+        # "$PATH" is escaped so it is written literally and expands when sourced.
+        printf 'export PATH=%q:"%s"\n' "$script_dir" "\$PATH"
+    done
     printf 'export PATH=%q:"%s"\n' "$go_bin" "\$PATH"
     printf '%s\n' "$end_marker"
 } >>"$rc_file"
 
-echo "✅ Registered $scripts_dir and $go_bin in $rc_file"
+echo "✅ Registered $scripts_root/{stack,repos,files} and $go_bin in $rc_file"
 echo "✅ Installed $go_bin/commits and $go_bin/rename"
 echo "👉 Run 'source $rc_file' or open a new terminal to pick up the PATH changes."

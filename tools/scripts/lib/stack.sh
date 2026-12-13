@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Podman-first helpers for the local development stack. Sourced by the scripts
-# under tools/scripts/.
+# under tools/scripts/stack/.
 #
 # The Compose files in tools/containers/ are an optional fallback for Docker or
 # for users who prefer a Compose front-end.
+
+# shellcheck source-path=SCRIPTDIR
+_LIB_DIR="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)"
+# shellcheck source=common.sh
+source "$_LIB_DIR/common.sh"
+unset _LIB_DIR
 
 # shellcheck disable=SC2034  # consumed by the scripts that source this file
 STACK_NAME="dev-resources"
@@ -14,19 +20,13 @@ STACK_VOLUMES=(
     dev-resources_redis_data
     dev-resources_elasticsearch-data
 )
-POSTGRES_CONTAINER="postgres-db"
-REDIS_CONTAINER="redis-cache"
-ELASTICSEARCH_CONTAINER="elasticsearch"
-KIBANA_CONTAINER="kibana"
-POSTGRES_VOLUME="dev-resources_postgres_data"
-REDIS_VOLUME="dev-resources_redis_data"
-ELASTICSEARCH_VOLUME="dev-resources_elasticsearch-data"
-REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd)"
-
-die() {
-    printf '❌ %s\n' "$1" >&2
-    exit 1
-}
+export POSTGRES_CONTAINER="postgres-db"
+export REDIS_CONTAINER="redis-cache"
+export ELASTICSEARCH_CONTAINER="elasticsearch"
+export KIBANA_CONTAINER="kibana"
+export POSTGRES_VOLUME="dev-resources_postgres_data"
+export REDIS_VOLUME="dev-resources_redis_data"
+export ELASTICSEARCH_VOLUME="dev-resources_elasticsearch-data"
 
 require_podman() {
     command -v podman >/dev/null 2>&1 \
