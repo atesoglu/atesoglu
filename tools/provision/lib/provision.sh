@@ -611,7 +611,9 @@ install_opencode() {
         info "Would run the official OpenCode installer with --no-modify-path"
         return 0
     fi
-    curl -fsSL --retry 3 https://opencode.ai/install | bash -s -- --no-modify-path ||
+    # OpenCode 1 and 2 have separate installers. The unversioned URL installs
+    # the 1.x line and overwrites the 2.x binary, so always use the V2 path.
+    curl -fsSL --retry 3 https://opencode.ai/v2/install | bash -s -- --no-modify-path ||
         fail "OpenCode installer failed."
     [[ -x "$OPENCODE_INSTALL_ROOT/bin/opencode" ]] || fail "Expected $OPENCODE_INSTALL_ROOT/bin/opencode after install."
     export PATH="$OPENCODE_INSTALL_ROOT/bin:$PATH"

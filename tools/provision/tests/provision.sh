@@ -203,6 +203,10 @@ case "$url" in
         cp -- "${MOCK_NODE_TARBALL:?}" "$dest"
         ;;
     *opencode.ai/install*)
+        printf 'wrong-opencode-installer\n' >>"$MOCK_LOG"
+        exit 1
+        ;;
+    *opencode.ai/v2/install*)
         cat <<'INSTALLER'
 #!/usr/bin/env bash
 printf 'opencode-installer %s\n' "$*" >>"$MOCK_LOG"
@@ -641,6 +645,7 @@ test_opencode_installer_uses_no_modify_path() {
     run_provision --apply --groups core --rc "$RC" --yes
     assert_status 0 "OpenCode install succeeds"
     assert_file "OpenCode is installed under HOME" "$HOME_DIR/.opencode/bin/opencode"
+    assert_log_contains "V2 installer is used" "curl https://opencode.ai/v2/install"
     assert_log_contains "official installer receives --no-modify-path" "opencode-installer --no-modify-path"
     assert_eq "configure still runs last" "configure:" "$(tail -n1 "$LOG")"
 }
