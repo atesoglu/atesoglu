@@ -137,8 +137,8 @@ resolve_state_dir() {
 check_platform() {
     local os_id=""
     case "$(uname -s)" in
-        Linux) ;;
-        *) fail "This configuration targets Fedora/Linux. Unsupported platform: $(uname -s)" ;;
+    Linux) ;;
+    *) fail "This configuration targets Fedora/Linux. Unsupported platform: $(uname -s)" ;;
     esac
 
     if [[ -r /etc/os-release ]]; then
@@ -208,7 +208,7 @@ backup_file() {
 
 confirm_apply() {
     local answer
-    if (( YES )); then
+    if ((YES)); then
         return 0
     fi
     if [[ ! -t 0 ]]; then
@@ -219,13 +219,13 @@ confirm_apply() {
     printf '%sApply the managed OpenCode configuration to %s? [y/N] %s' "$C_BOLD" "$CONFIG_DIR" "$C_RESET"
     read -r answer
     case "$answer" in
-        y | Y | yes | YES | Yes) return 0 ;;
-        *) fail "Aborted; no files changed." ;;
+    y | Y | yes | YES | Yes) return 0 ;;
+    *) fail "Aborted; no files changed." ;;
     esac
 }
 
 strict_warnings() {
-    if (( STRICT )) && ((${#WARNINGS[@]} > 0)); then
+    if ((STRICT)) && ((${#WARNINGS[@]} > 0)); then
         fail "--strict: ${#WARNINGS[@]} warning(s) treated as failure."
     fi
 }

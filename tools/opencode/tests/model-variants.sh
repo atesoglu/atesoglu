@@ -37,21 +37,21 @@ EOF
 parse_args() {
     while (($# > 0)); do
         case "$1" in
-            --profile)
-                (($# >= 2)) || die "--profile requires a value."
-                PROFILE_OVERRIDE="$2"
-                is_valid_profile_name "$PROFILE_OVERRIDE" \
-                    || die "Invalid profile name: $PROFILE_OVERRIDE"
-                shift
-                ;;
-            --help | -h)
-                usage
-                exit 0
-                ;;
-            *)
-                usage >&2
-                die "Unknown option: $1"
-                ;;
+        --profile)
+            (($# >= 2)) || die "--profile requires a value."
+            PROFILE_OVERRIDE="$2"
+            is_valid_profile_name "$PROFILE_OVERRIDE" ||
+                die "Invalid profile name: $PROFILE_OVERRIDE"
+            shift
+            ;;
+        --help | -h)
+            usage
+            exit 0
+            ;;
+        *)
+            usage >&2
+            die "Unknown option: $1"
+            ;;
         esac
         shift
     done
@@ -173,18 +173,18 @@ main() {
             elif ((.cost.input // 0) == 0 and (.cost.output // 0) == 0) then "zero"
             else "nonzero" end' <<<"$model")"
         case "$cost_state" in
-            zero) ok "$spec: base + variant + zero cost" ;;
-            unknown) warn "$spec: cost data is unknown in models.dev" ;;
-            nonzero)
-                if [[ "$ALLOW_PAID" == "yes" ]]; then
-                    input="$(jq -r '.cost.input // 0' <<<"$model")"
-                    output="$(jq -r '.cost.output // 0' <<<"$model")"
-                    ok "$spec: paid model (input=$input output=$output per 1M tokens)"
-                else
-                    err "$spec: models.dev reports a nonzero input/output cost"
-                    failures=$((failures + 1))
-                fi
-                ;;
+        zero) ok "$spec: base + variant + zero cost" ;;
+        unknown) warn "$spec: cost data is unknown in models.dev" ;;
+        nonzero)
+            if [[ "$ALLOW_PAID" == "yes" ]]; then
+                input="$(jq -r '.cost.input // 0' <<<"$model")"
+                output="$(jq -r '.cost.output // 0' <<<"$model")"
+                ok "$spec: paid model (input=$input output=$output per 1M tokens)"
+            else
+                err "$spec: models.dev reports a nonzero input/output cost"
+                failures=$((failures + 1))
+            fi
+            ;;
         esac
     done < <(configured_model_candidates)
 

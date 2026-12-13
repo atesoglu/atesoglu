@@ -63,8 +63,8 @@ validate_provider_list() {
 
     IFS=' ' read -r -a providers <<<"$value"
     for provider in "${providers[@]}"; do
-        [[ "$provider" =~ ^[a-z0-9][a-z0-9._-]*$ ]] \
-            || fail "Profile $PROFILE has an invalid provider in $label: $provider"
+        [[ "$provider" =~ ^[a-z0-9][a-z0-9._-]*$ ]] ||
+            fail "Profile $PROFILE has an invalid provider in $label: $provider"
     done
 }
 
@@ -78,8 +78,8 @@ validate_profile_policy() {
     [[ -n "${PROFILE:-}" ]] || fail "Model profile is not set."
     [[ -n "${ALLOWED_PROVIDERS:-}" ]] || fail "Profile $PROFILE is missing ALLOWED_PROVIDERS."
     case "${ALLOW_PAID:-}" in
-        yes | no) ;;
-        *) fail "Profile $PROFILE has invalid ALLOW_PAID: ${ALLOW_PAID:-<missing>} (expected yes or no)" ;;
+    yes | no) ;;
+    *) fail "Profile $PROFILE has invalid ALLOW_PAID: ${ALLOW_PAID:-<missing>} (expected yes or no)" ;;
     esac
 
     validate_provider_list "ALLOWED_PROVIDERS" "$ALLOWED_PROVIDERS"
@@ -100,12 +100,12 @@ validate_model_spec() {
 
     [[ -n "$spec" ]] || fail "Empty model candidate in models.env"
     base="${spec%%#*}"
-    [[ "$base" =~ ^([A-Za-z0-9][A-Za-z0-9._-]*)/([A-Za-z0-9][A-Za-z0-9._:/@-]*)$ ]] \
-        || fail "Invalid model ID: $spec"
+    [[ "$base" =~ ^([A-Za-z0-9][A-Za-z0-9._-]*)/([A-Za-z0-9][A-Za-z0-9._:/@-]*)$ ]] ||
+        fail "Invalid model ID: $spec"
     provider="${BASH_REMATCH[1]}"
 
-    provider_in_list "$provider" "$ALLOWED_PROVIDERS" \
-        || fail "Profile $PROFILE does not allow provider '$provider': $spec"
+    provider_in_list "$provider" "$ALLOWED_PROVIDERS" ||
+        fail "Profile $PROFILE does not allow provider '$provider': $spec"
     if provider_in_list "$provider" "${MANUAL_ONLY_PROVIDERS:-}"; then
         fail "Provider '$provider' is manual-only and cannot be assigned to a role: $spec"
     fi
@@ -267,29 +267,29 @@ resolve_all_models() {
 
 role_candidates() {
     case "$1" in
-        BUILD) printf '%s\n' "$BUILD" ;;
-        ORCHESTRATOR) printf '%s\n' "$ORCHESTRATOR" ;;
-        ARCHITECT) printf '%s\n' "$ARCHITECT" ;;
-        IMPLEMENTER) printf '%s\n' "$IMPLEMENTER" ;;
-        TESTER) printf '%s\n' "$TESTER" ;;
-        REVIEWER) printf '%s\n' "$REVIEWER" ;;
-        FAST) printf '%s\n' "$FAST" ;;
-        VISION) printf '%s\n' "${VISION:-}" ;;
-        *) die "Unknown model role: $1" ;;
+    BUILD) printf '%s\n' "$BUILD" ;;
+    ORCHESTRATOR) printf '%s\n' "$ORCHESTRATOR" ;;
+    ARCHITECT) printf '%s\n' "$ARCHITECT" ;;
+    IMPLEMENTER) printf '%s\n' "$IMPLEMENTER" ;;
+    TESTER) printf '%s\n' "$TESTER" ;;
+    REVIEWER) printf '%s\n' "$REVIEWER" ;;
+    FAST) printf '%s\n' "$FAST" ;;
+    VISION) printf '%s\n' "${VISION:-}" ;;
+    *) die "Unknown model role: $1" ;;
     esac
 }
 
 role_selected() {
     case "$1" in
-        BUILD) printf '%s\n' "$MODEL_BUILD" ;;
-        ORCHESTRATOR) printf '%s\n' "$MODEL_ORCHESTRATOR" ;;
-        ARCHITECT) printf '%s\n' "$MODEL_ARCHITECT" ;;
-        IMPLEMENTER) printf '%s\n' "$MODEL_IMPLEMENTER" ;;
-        TESTER) printf '%s\n' "$MODEL_TESTER" ;;
-        REVIEWER) printf '%s\n' "$MODEL_REVIEWER" ;;
-        FAST) printf '%s\n' "$MODEL_FAST" ;;
-        VISION) printf '%s\n' "$MODEL_VISION" ;;
-        *) die "Unknown model role: $1" ;;
+    BUILD) printf '%s\n' "$MODEL_BUILD" ;;
+    ORCHESTRATOR) printf '%s\n' "$MODEL_ORCHESTRATOR" ;;
+    ARCHITECT) printf '%s\n' "$MODEL_ARCHITECT" ;;
+    IMPLEMENTER) printf '%s\n' "$MODEL_IMPLEMENTER" ;;
+    TESTER) printf '%s\n' "$MODEL_TESTER" ;;
+    REVIEWER) printf '%s\n' "$MODEL_REVIEWER" ;;
+    FAST) printf '%s\n' "$MODEL_FAST" ;;
+    VISION) printf '%s\n' "$MODEL_VISION" ;;
+    *) die "Unknown model role: $1" ;;
     esac
 }
 

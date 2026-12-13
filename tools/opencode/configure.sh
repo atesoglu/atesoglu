@@ -103,41 +103,41 @@ parse_args() {
     local mode_set=0
     while (($# > 0)); do
         case "$1" in
-            --check)
-                ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
-                MODE="check"
-                mode_set=1
-                ;;
-            --doctor)
-                ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
-                MODE="doctor"
-                mode_set=1
-                ;;
-            --uninstall)
-                ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
-                MODE="uninstall"
-                mode_set=1
-                ;;
-            --dry-run) DRY_RUN=1 ;;
-            --force) FORCE=1 ;;
-            --link) LINK=1 ;;
-            --profile)
-                (($# >= 2)) || die "--profile requires a value."
-                PROFILE_OVERRIDE="$2"
-                is_valid_profile_name "$PROFILE_OVERRIDE" \
-                    || die "Invalid profile name: $PROFILE_OVERRIDE"
-                shift
-                ;;
-            --yes) YES=1 ;;
-            --strict) STRICT=1 ;;
-            --help | -h)
-                usage
-                exit 0
-                ;;
-            *)
-                usage >&2
-                die "Unknown option: $1"
-                ;;
+        --check)
+            ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
+            MODE="check"
+            mode_set=1
+            ;;
+        --doctor)
+            ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
+            MODE="doctor"
+            mode_set=1
+            ;;
+        --uninstall)
+            ((mode_set == 0)) || die "Choose one of --check, --doctor, or --uninstall."
+            MODE="uninstall"
+            mode_set=1
+            ;;
+        --dry-run) DRY_RUN=1 ;;
+        --force) FORCE=1 ;;
+        --link) LINK=1 ;;
+        --profile)
+            (($# >= 2)) || die "--profile requires a value."
+            PROFILE_OVERRIDE="$2"
+            is_valid_profile_name "$PROFILE_OVERRIDE" ||
+                die "Invalid profile name: $PROFILE_OVERRIDE"
+            shift
+            ;;
+        --yes) YES=1 ;;
+        --strict) STRICT=1 ;;
+        --help | -h)
+            usage
+            exit 0
+            ;;
+        *)
+            usage >&2
+            die "Unknown option: $1"
+            ;;
         esac
         shift
     done
@@ -254,8 +254,8 @@ confirm_paid_switch() {
         fail "Aborted; no answer."
     fi
     case "$answer" in
-        y | Y | yes | YES | Yes) return 0 ;;
-        *) fail "Aborted; no files changed." ;;
+    y | Y | yes | YES | Yes) return 0 ;;
+    *) fail "Aborted; no files changed." ;;
     esac
 }
 
@@ -327,9 +327,9 @@ collect_entries() {
         seen["$rel"]=1
         [[ -e "$source" ]] || die "Payload source missing: $source"
         case "$kind" in
-            rendered) hash="$(sha256_file "$RENDERED_FILE")" ;;
-            copy) hash="$(sha256_file "$source")" ;;
-            *) die "Unknown entry kind: $kind" ;;
+        rendered) hash="$(sha256_file "$RENDERED_FILE")" ;;
+        copy) hash="$(sha256_file "$source")" ;;
+        *) die "Unknown entry kind: $kind" ;;
         esac
         source_rel="${source#"$SCRIPT_DIR"/}"
         ENTRY_RELS+=("$rel")
@@ -391,9 +391,9 @@ read_manifest() {
             mode="copy"
         fi
         case "$mode" in
-            copy) target="" ;;
-            symlink) [[ -n "$target" ]] || fail "Manifest is missing a link target for $path" ;;
-            *) fail "Manifest contains an invalid mode for $path: $mode" ;;
+        copy) target="" ;;
+        symlink) [[ -n "$target" ]] || fail "Manifest is missing a link target for $path" ;;
+        *) fail "Manifest contains an invalid mode for $path: $mode" ;;
         esac
         [[ -z "${MANIFEST_MODE[$path]:-}" ]] || fail "Manifest contains a duplicate path: $path"
         MANIFEST_PATHS+=("$path")
@@ -760,16 +760,16 @@ print_dry_run() {
         rel="${ENTRY_RELS[$index]}"
         action="${PLAN_ACTION[$rel]}"
         case "$action" in
-            install) printf '  would install %s (%s)\n' "$rel" "${PLAN_MODE[$rel]}" ;;
-            refresh) printf '  would refresh manifest entry for %s\n' "$rel" ;;
-            skip) ;;
+        install) printf '  would install %s (%s)\n' "$rel" "${PLAN_MODE[$rel]}" ;;
+        refresh) printf '  would refresh manifest entry for %s\n' "$rel" ;;
+        skip) ;;
         esac
     done
     for rel in "${!PLAN_STALE[@]}"; do
         case "${PLAN_STALE[$rel]}" in
-            remove | force-remove) printf '  would remove stale %s\n' "$rel" ;;
-            drop) printf '  would drop stale manifest entry for %s\n' "$rel" ;;
-            skip) printf '  would keep modified stale file %s\n' "$rel" ;;
+        remove | force-remove) printf '  would remove stale %s\n' "$rel" ;;
+        drop) printf '  would drop stale manifest entry for %s\n' "$rel" ;;
+        skip) printf '  would keep modified stale file %s\n' "$rel" ;;
         esac
     done
 }
@@ -812,25 +812,25 @@ apply_plan() {
         action="${PLAN_ACTION[$rel]}"
 
         case "$action" in
-            install)
-                [[ -e "$dest" || -L "$dest" ]] && backup_file "$dest" "$rel" "$BACKUP_STAMP"
-                if [[ "$mode" == "symlink" ]]; then
-                    symlink_atomic "$target" "$dest"
+        install)
+            [[ -e "$dest" || -L "$dest" ]] && backup_file "$dest" "$rel" "$BACKUP_STAMP"
+            if [[ "$mode" == "symlink" ]]; then
+                symlink_atomic "$target" "$dest"
+            else
+                if [[ "${ENTRY_KINDS[$index]}" == "rendered" ]]; then
+                    content="$RENDERED_FILE"
                 else
-                    if [[ "${ENTRY_KINDS[$index]}" == "rendered" ]]; then
-                        content="$RENDERED_FILE"
-                    else
-                        content="${ENTRY_SRCS[$index]}"
-                    fi
-                    copy_atomic "$content" "$dest" 0644
+                    content="${ENTRY_SRCS[$index]}"
                 fi
-                changed=$((changed + 1))
-                ;;
-            refresh)
-                refreshed=$((refreshed + 1))
-                ;;
-            skip) ;;
-            *) die "Unknown apply action for $rel: $action" ;;
+                copy_atomic "$content" "$dest" 0644
+            fi
+            changed=$((changed + 1))
+            ;;
+        refresh)
+            refreshed=$((refreshed + 1))
+            ;;
+        skip) ;;
+        *) die "Unknown apply action for $rel: $action" ;;
         esac
 
         record_new_manifest "$rel" "${PLAN_HASH[$rel]}" "$source" "$mode" "$target"
@@ -842,24 +842,24 @@ apply_plan() {
         stale_mode="${MANIFEST_MODE[$rel]}"
         stale_target="${MANIFEST_TARGET[$rel]}"
         case "$action" in
-            remove)
-                rm -f -- "$dest"
-                removed=$((removed + 1))
-                ;;
-            force-remove)
-                [[ -e "$dest" || -L "$dest" ]] && backup_file "$dest" "$rel" "$BACKUP_STAMP"
-                rm -f -- "$dest"
-                removed=$((removed + 1))
-                ;;
-            drop)
-                removed=$((removed + 1))
-                ;;
-            skip)
-                warn "Keeping modified stale file: $dest"
-                record_new_manifest "$rel" "${MANIFEST_HASH[$rel]}" "${MANIFEST_SOURCE[$rel]}" "$stale_mode" "$stale_target"
-                kept=$((kept + 1))
-                ;;
-            *) die "Unknown stale action for $rel: $action" ;;
+        remove)
+            rm -f -- "$dest"
+            removed=$((removed + 1))
+            ;;
+        force-remove)
+            [[ -e "$dest" || -L "$dest" ]] && backup_file "$dest" "$rel" "$BACKUP_STAMP"
+            rm -f -- "$dest"
+            removed=$((removed + 1))
+            ;;
+        drop)
+            removed=$((removed + 1))
+            ;;
+        skip)
+            warn "Keeping modified stale file: $dest"
+            record_new_manifest "$rel" "${MANIFEST_HASH[$rel]}" "${MANIFEST_SOURCE[$rel]}" "$stale_mode" "$stale_target"
+            kept=$((kept + 1))
+            ;;
+        *) die "Unknown stale action for $rel: $action" ;;
         esac
     done
 
@@ -888,8 +888,8 @@ confirm_uninstall() {
     printf '%sRemove the managed OpenCode files from %s? [y/N] %s' "$C_BOLD" "$CONFIG_DIR" "$C_RESET"
     read -r answer
     case "$answer" in
-        y | Y | yes | YES | Yes) return 0 ;;
-        *) fail "Aborted; no files changed." ;;
+    y | Y | yes | YES | Yes) return 0 ;;
+    *) fail "Aborted; no files changed." ;;
     esac
 }
 
@@ -961,22 +961,22 @@ do_uninstall() {
         fi
 
         case "$action" in
-            remove | force-remove)
-                if ((DRY_RUN)); then
-                    printf '  would remove %s\n' "$rel"
-                else
-                    if [[ "$action" == "force-remove" ]]; then
-                        backup_file "$dest" "$rel" "$BACKUP_STAMP"
-                    fi
-                    rm -f -- "$dest"
+        remove | force-remove)
+            if ((DRY_RUN)); then
+                printf '  would remove %s\n' "$rel"
+            else
+                if [[ "$action" == "force-remove" ]]; then
+                    backup_file "$dest" "$rel" "$BACKUP_STAMP"
                 fi
-                removed=$((removed + 1))
-                ;;
-            skip)
-                warn "Skipping modified managed file: $dest"
-                remain["$rel"]=1
-                kept=$((kept + 1))
-                ;;
+                rm -f -- "$dest"
+            fi
+            removed=$((removed + 1))
+            ;;
+        skip)
+            warn "Skipping modified managed file: $dest"
+            remain["$rel"]=1
+            kept=$((kept + 1))
+            ;;
         esac
     done
 
@@ -1051,18 +1051,18 @@ doctor_online_models() {
             elif ((.cost.input // 0) == 0 and (.cost.output // 0) == 0) then "zero"
             else "nonzero" end' <<<"$model")"
         case "$cost_state" in
-            zero) ok "$spec: zero cost" ;;
-            unknown) warn "$spec: cost data is unknown in models.dev." ;;
-            nonzero)
-                if [[ "$ALLOW_PAID" == "yes" ]]; then
-                    input="$(jq -r '.cost.input // 0' <<<"$model")"
-                    output="$(jq -r '.cost.output // 0' <<<"$model")"
-                    ok "$spec: paid model (models.dev input=$input output=$output per 1M tokens)"
-                else
-                    err "$spec: models.dev reports a nonzero input/output cost, but profile $PROFILE is free-only."
-                    failed=1
-                fi
-                ;;
+        zero) ok "$spec: zero cost" ;;
+        unknown) warn "$spec: cost data is unknown in models.dev." ;;
+        nonzero)
+            if [[ "$ALLOW_PAID" == "yes" ]]; then
+                input="$(jq -r '.cost.input // 0' <<<"$model")"
+                output="$(jq -r '.cost.output // 0' <<<"$model")"
+                ok "$spec: paid model (models.dev input=$input output=$output per 1M tokens)"
+            else
+                err "$spec: models.dev reports a nonzero input/output cost, but profile $PROFILE is free-only."
+                failed=1
+            fi
+            ;;
         esac
     done < <(configured_model_candidates)
 
@@ -1270,10 +1270,10 @@ do_apply_or_check() {
 main() {
     parse_args "$@"
     case "$MODE" in
-        doctor) do_doctor ;;
-        uninstall) do_uninstall ;;
-        check | apply) do_apply_or_check ;;
-        *) die "Unknown mode: $MODE" ;;
+    doctor) do_doctor ;;
+    uninstall) do_uninstall ;;
+    check | apply) do_apply_or_check ;;
+    *) die "Unknown mode: $MODE" ;;
     esac
 }
 

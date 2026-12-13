@@ -737,9 +737,9 @@ MODELS
 
     for profile in bad-manual bad-paid bad-provider; do
         case "$profile" in
-            bad-manual) needle="manual-only" ;;
-            bad-paid) needle="free-only" ;;
-            bad-provider) needle="does not allow provider" ;;
+        bad-manual) needle="manual-only" ;;
+        bad-paid) needle="free-only" ;;
+        bad-provider) needle="does not allow provider" ;;
         esac
         if run_configure_with_models "$home" "$models" --profile "$profile" --dry-run --yes >"$out" 2>&1; then
             fail "policy rejects $profile"
