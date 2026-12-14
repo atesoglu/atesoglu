@@ -81,9 +81,10 @@ or `opencode`, to complete the interactive logins. VS Code extensions,
 settings, and sign-in remain manual.
 
 Versions follow upstream channels rather than pins: Go and Rust track the
-latest stable, Node.js and .NET track LTS, and OpenCode upgrades on every
-apply. A machine provisioned later can therefore have newer versions than an
-older one. The versions actually installed are recorded in the state file.
+latest stable, Node.js and .NET track LTS, and OpenCode upgrades from the V2
+channel on every apply; the contract requires 2.5.1 or newer. A machine
+provisioned later can therefore have newer versions than an older one. The
+versions actually installed are recorded in the state file.
 
 ## Quick start
 
@@ -177,7 +178,7 @@ command  required  min_version  purpose  group  source  spec
 | --- | --- |
 | `dnf` | Fedora package; `spec` is the package name |
 | `microsoft` | VS Code from Microsoft's Fedora repository |
-| `opencode` | Official OpenCode installer |
+| `opencode` | OpenCode V2 installer (`https://opencode.ai/v2/install`) |
 | `tarball` | Official Go or Node.js tarball with checksum verification |
 | `go-install` | `go install` module path and version |
 | `npm` | Global npm CLI installed under `~/.local` |
@@ -195,7 +196,7 @@ any installation.
    needed), and the rc file.
 2. Install/upgrade the selected `dnf` packages, including Fedora's
    `azure-cli`.
-3. Install/upgrade OpenCode with the official installer and `--no-modify-path`.
+3. Install/upgrade OpenCode with the V2 installer and `--no-modify-path`.
 4. Install latest stable Go into `~/.local/go/<version>`, then switch `current`.
 5. Install `go install` tools (currently shfmt) into `GOBIN`.
 6. Install current Node.js LTS into `~/.local/node/<version>`, then switch
@@ -213,6 +214,10 @@ any installation.
     block to the rc file.
 13. Run `tools/opencode/configure.sh` with no arguments. If it fails, the
     installed environment is left intact and the rerun command is printed.
+
+OpenCode 1.x and 2.x have separate installers. Provisioning always uses
+`https://opencode.ai/v2/install`; the unversioned `https://opencode.ai/install`
+installs the V1 line and overwrites the V2 binary.
 
 Azure CLI comes from Fedora because Microsoft's current RHEL RPM requires
 `python3.12`, which current Fedora releases do not ship.
@@ -276,6 +281,9 @@ make provision-test
 
 ## Troubleshooting
 
+- **OpenCode reports 1.x after apply** — the V1 installer overwrote the V2
+  binary. Re-run provisioning from a current checkout; it uses
+  `https://opencode.ai/v2/install`.
 - **`shellcheck` or `shfmt` missing** — run `provision.sh --apply --groups core`
   or install them manually. `make lint` requires ShellCheck and shfmt.
 - **Microsoft repository unavailable** — VS Code uses the official tarball.
