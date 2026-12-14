@@ -12,39 +12,56 @@ echo
 echo "🔥 GET OVER HERE! 🔥"
 echo
 
-pulled=0
+updated=0
+current=0
 skipped=0
 failed=0
+
+printf "%-45s %-25s %-9s %s\n" "REPOSITORY" "BRANCH" "WORKTREE" "RESULT"
 
 for dir in */; do
     [[ -d "${dir}.git" ]] || continue
 
     repo="${dir%/}"
-
-    echo "===== ${repo} ====="
+    branch=$(git -C "$dir" branch --show-current)
+    [[ -n "$branch" ]] || branch="(detached $(git -C "$dir" rev-parse --short HEAD))"
 
     if [[ -n "$(git -C "$dir" status --porcelain)" ]]; then
-        echo "⚠️  Skipped: local changes detected"
+        printf "%-45s %-25s %-9s %s\n" "$repo" "$branch" "DIRTY" "SKIPPED"
         ((skipped++))
-        echo
         continue
     fi
 
-    if git -C "$dir" pull --ff-only; then
-        ((pulled++))
+    before=$(git -C "$dir" rev-parse HEAD)
+
+    if output=$(git -C "$dir" pull --ff-only --quiet 2>&1); then
+        after=$(git -C "$dir" rev-parse HEAD)
+
+        if [[ "$before" == "$after" ]]; then
+            result="up to date"
+            ((current++))
+        else
+            short_before=$(git -C "$dir" rev-parse --short "$before")
+            short_after=$(git -C "$dir" rev-parse --short "$after")
+            result="UPDATED ${short_before}..${short_after}"
+            ((updated++))
+        fi
+
+        printf "%-45s %-25s %-9s %s\n" "$repo" "$branch" "CLEAN" "$result"
     else
-        echo "❌ Pull failed"
+        printf "%-45s %-25s %-9s %s\n" "$repo" "$branch" "CLEAN" "FAILED"
+        [[ -z "$output" ]] || printf "%s\n" "$output" | sed 's/^/    /'
         ((failed++))
     fi
-
-    echo
 done
 
+echo
 echo "================================"
 echo "🔥 GET OVER HERE! COMPLETE"
 echo "================================"
 echo
-echo "  ✅ Pulled : $pulled"
-echo "  ⚠️  Skipped: $skipped"
-echo "  ❌ Failed  : $failed"
+echo "  ⬆️  Updated   : $updated"
+echo "  ✅ Up to date: $current"
+echo "  ⚠️  Skipped   : $skipped"
+echo "  ❌ Failed    : $failed"
 echo
