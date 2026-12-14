@@ -76,7 +76,7 @@ command_version() {
     shfmt) output="$(shfmt --version 2>/dev/null || true)" ;;
     shellcheck) output="$(shellcheck --version 2>/dev/null || true)" ;;
     gh) output="$(gh --version 2>/dev/null || true)" ;;
-    az) output="$(az version 2>/dev/null || true)" ;;
+    az) output="$(az version --query '"azure-cli"' --output tsv 2>/dev/null || true)" ;;
     prettier) output="$(prettier --version 2>/dev/null || true)" ;;
     markdownlint-cli2) output="$(markdownlint-cli2 --version 2>/dev/null || true)" ;;
     podman) output="$(podman --version 2>/dev/null || true)" ;;

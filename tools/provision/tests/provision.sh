@@ -91,7 +91,11 @@ case "${1:-} ${2:-}" in
     "account show") exit "${MOCK_AZ_AUTH_STATUS:-0}" ;;
 esac
 if [[ "${1:-}" == "version" ]]; then
-    printf '{"azure-cli":"2.0.0"}\n'
+    if [[ " $* " == *" --query "* ]]; then
+        printf '2.0.0\n'
+    else
+        printf '{"azure-cli":"2.0.0"}\n'
+    fi
 fi
 EOF
 
@@ -480,6 +484,7 @@ test_shared_group_rows_are_selectable() {
     run_provision --check --groups repos --rc "$RC"
     assert_status 0 "repos is selectable on its own"
     assert_contains "repos selects the shared Azure CLI row" "az (group azure,repos"
+    assert_contains "Azure CLI version is parsed from JSON" "az (group azure,repos, no): 2.0.0"
     assert_contains "repos selects python3" "python3 (group repos"
 }
 
