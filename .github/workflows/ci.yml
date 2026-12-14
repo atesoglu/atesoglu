@@ -18,8 +18,21 @@ jobs:
       - name: Shell syntax
         run: git ls-files '*.sh' | xargs -r -n1 bash -n
 
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install shfmt
+        run: |
+          go install mvdan.cc/sh/v3/cmd/shfmt@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
       - name: ShellCheck
         run: git ls-files '*.sh' | xargs -r shellcheck -x --source-path=.
+
+      - name: shfmt
+        run: git ls-files '*.sh' | xargs -r shfmt -d
 
       - name: Provisioning tests
         run: tools/provision/tests/provision.sh

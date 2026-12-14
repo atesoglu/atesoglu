@@ -277,7 +277,7 @@ make provision-test
 ## Troubleshooting
 
 - **`shellcheck` or `shfmt` missing** — run `provision.sh --apply --groups core`
-  or install them manually. `make lint` requires ShellCheck.
+  or install them manually. `make lint` requires ShellCheck and shfmt.
 - **Microsoft repository unavailable** — VS Code uses the official tarball.
 - **Azure CLI package is old or missing** — Fedora's `azure-cli` package lags
   slightly; update Fedora or install Azure CLI manually if the package is not

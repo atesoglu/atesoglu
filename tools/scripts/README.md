@@ -48,7 +48,7 @@ rename -dry-run -strip SANET.ST ~/Documents
 
 ## Conventions
 
-- Bash 4+, `set -euo pipefail`, and ShellCheck-clean under `make lint`.
+- Bash 4+, `set -euo pipefail`, and ShellCheck- and shfmt-clean under `make lint`.
 - Stack scripts source `lib/env.sh` and `lib/stack.sh` through `SCRIPT_DIR` and
   never change the caller's working directory.
 - Files under `lib/` are sourced, not executed, and have no executable bit.

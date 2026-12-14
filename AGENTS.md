@@ -14,7 +14,7 @@
 
 - `make tools-test` — Go tests.
 - `make tools-lint` — Go fmt/vet.
-- `make lint` — ShellCheck + Go lint.
+- `make lint` — ShellCheck, shfmt, and Go lint.
 - `make compose-config` — optional Compose validation.
 - `make tools-build` / `make tools-install` when relevant.
 - `make setup` — provision this machine (alias for `make provision-apply`).

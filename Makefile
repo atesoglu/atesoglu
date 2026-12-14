@@ -117,12 +117,13 @@ verify: ## Run the configuration, provisioning, and test checks sequentially
 
 # Linting
 .PHONY: lint
-lint: shell-lint tools-lint ## Run local lint checks (ShellCheck + Go)
+lint: shell-lint tools-lint ## Run local lint checks (ShellCheck, shfmt, Go)
 
 .PHONY: shell-lint
-shell-lint: ## Syntax-check and ShellCheck every script
+shell-lint: ## Syntax-check, ShellCheck, and shfmt every script
 	git ls-files --cached --others --exclude-standard '*.sh' | sort -u | xargs -r -n1 bash -n
 	git ls-files --cached --others --exclude-standard '*.sh' | sort -u | xargs -r shellcheck -x --source-path=.
+	git ls-files --cached --others --exclude-standard '*.sh' | sort -u | xargs -r shfmt -d
 
 .PHONY: compose-config
 compose-config: ## Validate optional Compose files (needs Compose v2)
