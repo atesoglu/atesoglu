@@ -261,6 +261,7 @@ test_copy_cycle() {
     fi
 
     assert_file "$config/opencode.jsonc" "opencode.jsonc installed"
+    assert_contains "$config/opencode.jsonc" '"directory": "~/.local/share/opencode/worktrees"' "worktree directory is configured"
     assert_file "$config/AGENTS.md" "AGENTS.md installed"
     assert_file "$config/agents/orchestrator.md" "orchestrator agent installed"
     assert_file "$config/agents/architect.md" "architect agent installed"
