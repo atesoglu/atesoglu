@@ -114,6 +114,37 @@ clean-catalog data.
 bypasses `opencode models` and exists so tests can pin availability; production
 runs should leave it unset.
 
+## Managed configuration
+
+`payload/opencode.jsonc.tmpl` is the source of truth for the rendered config. It
+keeps the harness focused:
+
+- Sharing is disabled and updates notify instead of applying automatically.
+- New worktrees go under `~/.local/share/opencode/worktrees`. OpenCode appends
+  the requested or generated name; existing worktrees are not moved. The parent
+  is shared by all projects, so use a distinct name per worktree.
+- The formatter is enabled and `lsp` is explicitly disabled. V2 diagnostics are
+  CLI-based; see the diagnostics note below.
+- Tool output is capped at 1,200 lines and 32 KiB. Compaction keeps 20,000
+  tokens with a 20% buffer, todos are enabled, and subagent depth is set to 1.
+- The provider allowlist is rendered from the active profile. The destructive
+  command, secret-file, and external-directory policies are fixed in the
+  template.
+- Context7 is the only MCP server.
+
+## Usage and cost
+
+`opencode stats` summarizes local usage: sessions, steps, tokens, cache hits,
+tool reliability, and cost. The JSON form is suitable for scripts:
+
+```bash
+opencode stats --all --full --limit 20
+opencode stats --days 30 --json
+```
+
+Free-tier runs normally report zero cost because every allowed provider is
+free. Paid profiles report the provider's list cost.
+
 ## Managed state
 
 - State: `${XDG_STATE_HOME:-$HOME/.local/state}/atesoglu-opencode/`
@@ -165,7 +196,11 @@ tools/opencode/tests/model-variants.sh --profile free-tier
 switching, provider-policy rejection, and paid-profile confirmation. It never
 writes to the real OpenCode config, and it pins `tests/fixtures/catalog.txt`
 through `ATESOGLU_OPENCODE_CATALOG` so catalog changes cannot make idempotence
-checks flaky. `model-variants.sh` needs `curl` and network access.
+checks flaky. `model-variants.sh` needs `curl` and network access. The Make
+wrappers are `make opencode-test` for the smoke tests and `make opencode-check`
+for drift against the installed config.
+
+## Diagnostics
 
 OpenCode V2 does not run language servers. Diagnostics are CLI-based (`go vet`,
 `dotnet build`, `shellcheck`, `tsc --noEmit`, `cargo clippy`, and so on). LSPs
