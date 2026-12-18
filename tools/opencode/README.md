@@ -175,12 +175,23 @@ tools/opencode/
 │   ├── agents/
 │   ├── commands/
 │   └── skills/
+├── windows/
+│   ├── README.md
+│   ├── opencode.jsonc
+│   ├── AGENTS.md
+│   └── verify.ps1
 └── tests/
 ```
 
 The installed global config normally lives at `~/.config/opencode/`. The
 installer resolves the real path with `opencode debug paths`, so `XDG_CONFIG_HOME`
 and `OPENCODE_CONFIG_DIR` are respected.
+
+`windows/` is a copy-and-adapt bundle for native Windows OpenCode V2 installs.
+It is not installed by `configure.sh`; it reuses `payload/agents`,
+`payload/commands`, and `payload/skills`, and ships its own Windows-adapted
+`opencode.jsonc`, `AGENTS.md`, and read-only `verify.ps1`. See
+[`windows/README.md`](windows/README.md) for apply and verification steps.
 
 ## Verification
 
