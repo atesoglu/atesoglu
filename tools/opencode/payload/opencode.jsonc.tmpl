@@ -323,7 +323,10 @@
       ]
     },
     "general": {
-      "model": "@@MODEL_FAST@@"
+      "model": "@@MODEL_FAST@@",
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
     },
     "title": {
       "model": "@@MODEL_FAST@@",
